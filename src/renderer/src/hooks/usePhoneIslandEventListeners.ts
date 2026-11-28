@@ -68,6 +68,7 @@ export const usePhoneIslandEventListener = () => {
   connectedRef.current = connected
   const [availableRingtones, setAvailableRingtones] =
     useSharedState('availableRingtones')
+  const [, setHeadset] = useSharedState('headset')
   const notifiedSummaryIdsRef = useRef<Set<string>>(new Set())
   const watchedSummaryIdsRef = useRef<Set<string>>(new Set())
 
@@ -476,6 +477,18 @@ export const usePhoneIslandEventListener = () => {
       ),
       ...eventHandler(
         PHONE_ISLAND_EVENTS['phone-island-already-opened-external-page'],
+      ),
+
+      // Headsets with call controls: shown in the settings
+      ...eventHandler(
+        PHONE_ISLAND_EVENTS['phone-island-headset-changed'],
+        (data) => {
+          setHeadset({
+            supported: Boolean(data?.supported),
+            enabled: data?.enabled !== false,
+            devices: data?.devices ?? [],
+          })
+        },
       ),
 
       // Ringtone events

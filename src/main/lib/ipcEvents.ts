@@ -505,6 +505,13 @@ export function registerIpcEvents() {
     )
   })
 
+  ipcMain.on(IPC_EVENTS.CHANGE_HEADSET_CONTROL, (_, enabled: boolean) => {
+    PhoneIslandController.instance.window.emit(
+      IPC_EVENTS.CHANGE_HEADSET_CONTROL,
+      enabled,
+    )
+  })
+
   ipcMain.on(IPC_EVENTS.PLAY_RINGTONE_PREVIEW, (_, audioData) => {
     PhoneIslandController.instance.window.emit(
       IPC_EVENTS.PLAY_RINGTONE_PREVIEW,

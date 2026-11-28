@@ -12,6 +12,7 @@ import { useInitialize } from '@renderer/hooks/useInitialize'
 import { useSharedState } from '@renderer/store'
 import { sendNotification } from '@renderer/utils'
 import { ReactNode } from 'react'
+import { FakeHeadsetPanel } from '@renderer/components/FakeHeadsetPanel'
 
 interface DevToolProps {
   handleRefreshConnection: () => void
@@ -101,6 +102,8 @@ export const DevToolsPage = ({ handleRefreshConnection }: DevToolProps) => {
         icon={faBell}
         elem={'Test Notifica'}
       />
+      <hr />
+      <FakeHeadsetPanel />
       <hr />
       <Line elem={`version: ${window.api.appVersion}`} />
     </div>

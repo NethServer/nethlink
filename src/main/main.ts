@@ -10,6 +10,7 @@ import {
   shell,
   globalShortcut,
   net,
+  session,
 } from 'electron'
 if (process.platform === 'win32') {
   require('win-ca/api')({ inject: '+', save: false })
@@ -299,6 +300,12 @@ function attachOnReadyProcess() {
     new TrayController()
     new ScreenSharePickerController()
     attachVideoGatewayOrigin()
+    // WebHID: the windows of the app open HID devices without a chooser, the
+    // phone island uses the headsets with call controls (answer, end, mute, hold)
+    // and takes only the ones with a telephony collection
+    session.defaultSession.setDevicePermissionHandler(
+      (details) => details.deviceType === 'hid',
+    )
 
     // I display the splashscreen when the splashscreen component is correctly loaded.
     SplashScreenController.instance.window.addOnBuildListener(() => {

@@ -917,6 +917,10 @@
     "Parking timeout very soon": "Il tempo di parcheggio è quasi scaduto"
   },
   "Devices": {
+    "Headset call controls": "Controlli di chiamata della cuffia",
+    "Headset call controls description": "Rispondi, chiudi e silenzia le chiamate dalla cuffia USB",
+    "Headset in use": "In uso: {{name}}",
+    "No headset found": "Nessuna cuffia con controlli di chiamata trovata",
     "Web phone": "Web phone",
     "Landline phone": "Telefono fisso",
     "Device name": "Nome dispositivo",

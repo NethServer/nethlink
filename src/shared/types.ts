@@ -476,6 +476,14 @@ export type LocalStorageData = {
   shortcut?: string
   availableRingtones?: RingtoneType[]
   cameraPermission?: boolean
+  headset?: HeadsetStatus
+}
+
+// headsets with call controls, as the phone island reports them
+export type HeadsetStatus = {
+  supported: boolean
+  enabled: boolean
+  devices: { name: string; vendorId: number; productId: number }[]
 }
 
 export type OnDraggingWindow = {

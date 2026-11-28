@@ -110,6 +110,7 @@ export enum IPC_EVENTS {
   PHONE_ISLAND_READY = 'PHONE_ISLAND_READY',
   URL_OPEN = 'URL_OPEN',
   CHANGE_RINGTONE_SETTINGS = 'CHANGE_RINGTONE_SETTINGS',
+  CHANGE_HEADSET_CONTROL = 'CHANGE_HEADSET_CONTROL',
   PLAY_RINGTONE_PREVIEW = 'PLAY_RINGTONE_PREVIEW',
   STOP_RINGTONE_PREVIEW = 'STOP_RINGTONE_PREVIEW',
   AUDIO_PLAYER_CLOSED = 'AUDIO_PLAYER_CLOSED',
@@ -265,6 +266,11 @@ export enum PHONE_ISLAND_EVENTS {
   'phone-island-ringing-tone-selected' = 'phone-island-ringing-tone-selected',
   'phone-island-ringing-tone-output' = 'phone-island-ringing-tone-output',
   'phone-island-ringing-tone-output-changed' = 'phone-island-ringing-tone-output-changed',
+  // headset call controls
+  'phone-island-headset-connect' = 'phone-island-headset-connect',
+  'phone-island-headset-enabled-change' = 'phone-island-headset-enabled-change',
+  'phone-island-headset-status' = 'phone-island-headset-status',
+  'phone-island-headset-changed' = 'phone-island-headset-changed',
   'phone-island-summary-not-ready' = 'phone-island-summary-not-ready',
   'phone-island-summary-ready' = 'phone-island-summary-ready',
 }
