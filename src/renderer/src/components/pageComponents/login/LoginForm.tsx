@@ -1,12 +1,13 @@
 import * as z from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, SubmitHandler, FieldErrors } from 'react-hook-form'
+import { useForm, SubmitHandler } from 'react-hook-form'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faEye as EyeIcon,
   faEyeSlash as EyeSlashIcon,
   faCircleNotch,
   faCircleCheck,
+  faArrowRightToBracket,
 } from '@fortawesome/free-solid-svg-icons'
 import { t } from 'i18next'
 import { useEffect, useRef, useState } from 'react'
@@ -30,13 +31,9 @@ import { requires2FA } from '@shared/utils/jwt'
 import { PasswordChangeForm } from '../password/PasswordChangeForm'
 
 export interface LoginFormProps {
-  onError: (
-    formErrors: FieldErrors<LoginData>,
-    generalError: Error | undefined,
-  ) => void
   handleRefreshConnection: () => void
 }
-export const LoginForm = ({ onError, handleRefreshConnection }) => {
+export const LoginForm = ({ handleRefreshConnection }: LoginFormProps) => {
   const { NethVoiceAPI } = useNethVoiceAPI()
   const submitButtonRef = useRef<HTMLButtonElement>(null)
   const [auth] = useSharedState('auth')
@@ -67,6 +64,8 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
     useRef<(res: { hostConfig?: HostConfig; error?: string }) => void>()
   const ssoResultHandlerRef =
     useRef<(res: { token?: string; error?: string }) => void>()
+  const submittingRef = useRef(false)
+  const hostConfigHostRef = useRef<string>()
 
   const schema: z.ZodType<LoginData> = z.object({
     host: z
@@ -92,8 +91,10 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
   })
 
   useEffect(() => {
-    onError(errors, error)
-  }, [Object.keys(errors).length, error])
+    if (!isLoading) {
+      submittingRef.current = false
+    }
+  }, [isLoading])
 
   useEffect(() => {
     window.electron.receive(IPC_EVENTS.SET_HOST_CONFIG, (res) =>
@@ -198,26 +199,39 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
     window.electron.send(IPC_EVENTS.GET_HOST_CONFIG, host)
   }
 
-  // step 1: read the host authentication capabilities, then show the proper
-  // credentials step (username/password or SSO button)
-  function handleHostNext(data: LoginData) {
+  function startLoading() {
+    submittingRef.current = true
+    setIsLoading(true)
+  }
+
+  function submitNewAccount(data: LoginData) {
     const host = cleanHost(data.host)
     if (!host) {
       setError(() => new Error(t('Login.Wrong host or username or password')!))
       return
     }
-    setIsLoading(true)
+    const applyHostConfig = (config: HostConfig) => {
+      if (config.authenticationMethod === 'password') {
+        submitCredentials({ ...data, host })
+      } else {
+        setIsLoading(false)
+        setLoginStep('credentials')
+      }
+    }
+    if (hostConfig && hostConfigHostRef.current === host) {
+      applyHostConfig(hostConfig)
+      return
+    }
+    startLoading()
     setError(() => undefined)
     hostConfigHandlerRef.current = (res) => {
-      setIsLoading(false)
       if (res.hostConfig) {
         setValue('host', host)
         setHostConfig(res.hostConfig)
-        setLoginStep('credentials')
-        if (res.hostConfig.authenticationMethod === 'password') {
-          focus('username')
-        }
+        hostConfigHostRef.current = host
+        applyHostConfig(res.hostConfig)
       } else {
+        setIsLoading(false)
         Log.warning('LOGIN unable to read the host configuration', res.error)
         setError(() => new Error(t('Login.Network connection is lost')!))
       }
@@ -225,15 +239,36 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
     window.electron.send(IPC_EVENTS.GET_HOST_CONFIG, host)
   }
 
+  function submitCredentials(data: LoginData) {
+    let valid = true
+    if (!isSavedAccount && !data.username?.trim()) {
+      setFieldError('username', {
+        message: `${t('Common.This field is required')}`,
+      })
+      valid = false
+    }
+    if (!data.password?.trim()) {
+      setFieldError('password', {
+        message: `${t('Common.This field is required')}`,
+      })
+      valid = false
+    }
+    if (valid) {
+      handleLogin(data)
+    } else {
+      setIsLoading(false)
+    }
+  }
+
   // Single Sign-On: the main process runs the SSO flow in a dedicated
   // window and returns the minted JWT
   function handleSsoLogin() {
-    if (isLoading || !hostConfig?.ssoLoginUrl) return
+    if (submittingRef.current || !hostConfig?.ssoLoginUrl) return
     const host =
       selectedAccount && selectedAccount !== NEW_ACCOUNT
         ? selectedAccount.host
         : getValues('host')
-    setIsLoading(true)
+    startLoading()
     setError(() => undefined)
     ssoResultHandlerRef.current = async (res) => {
       if (!res.token) {
@@ -278,7 +313,7 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
     if (!isLoading) {
       const e: Error | undefined = undefined
       setError(() => e)
-      setIsLoading(true)
+      startLoading()
       const hostReg =
         /^(?:(https?:\/\/)?([^:/$]{1,})(?::(\d{1,}))?(?:($|\/(?:[^?#]{0,}))?((?:\?(?:[^#]{1,}))?)?(?:(#(?:.*)?)?|$)))$/g
       const res = hostReg.exec(data.host)
@@ -327,6 +362,24 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
             setError(() => new Error(t('Login.Wrong username or password')!))
           } else if (error.message === 'Network connection lost') {
             setError(() => new Error(t('Login.Network connection is lost')!))
+          } else if (error.message === 'Too many failed attempts') {
+            setError(
+              () =>
+                new Error(
+                  t(
+                    'Login.Too many failed attempts. Wait a few minutes and try again.',
+                  )!,
+                ),
+            )
+          } else if (error.message === 'Server error') {
+            setError(
+              () =>
+                new Error(
+                  t(
+                    'Login.The server did not answer as expected. Try again in a moment.',
+                  )!,
+                ),
+            )
           } else if (error.message === 'Unauthorized') {
             setError(
               () => new Error(t('Login.Wrong host or username or password')!),
@@ -396,28 +449,13 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
   }
 
   const onSubmitForm: SubmitHandler<LoginData> = (data) => {
-    const isSavedAccount = !!(
-      selectedAccount && selectedAccount !== NEW_ACCOUNT
-    )
-    if (!isSavedAccount && loginStep === 'host') {
-      handleHostNext(data)
+    if (submittingRef.current) {
       return
     }
-    let valid = true
-    if (!isSavedAccount && !data.username?.trim()) {
-      setFieldError('username', {
-        message: `${t('Common.This field is required')}`,
-      })
-      valid = false
-    }
-    if (!data.password?.trim()) {
-      setFieldError('password', {
-        message: `${t('Common.This field is required')}`,
-      })
-      valid = false
-    }
-    if (valid) {
-      handleLogin(data)
+    if (isSavedAccount) {
+      submitCredentials(data)
+    } else {
+      submitNewAccount(data)
     }
   }
 
@@ -434,21 +472,10 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
   }
 
   const isSavedAccount = !!(selectedAccount && selectedAccount !== NEW_ACCOUNT)
-  const isHostStep = !isSavedAccount && loginStep === 'host'
   // the host the user signs in to: the saved account's, or the one just entered
   const currentHost = isSavedAccount
     ? (selectedAccount as Account).host
     : getValues('host')
-  const formTitle = isHostStep
-    ? selectedAccount === NEW_ACCOUNT
-      ? t('Login.Add account')
-      : t('Login.New Account title')
-    : t('Login.Sign in')
-  const formDescription = isHostStep
-    ? t('Login.Host step description')
-    : currentHost
-      ? t('Login.Credentials description', { host: currentHost })
-      : t('Login.New Account description')
   const authMethod = isSavedAccount
     ? (selectedAccount as Account).authenticationMethod || 'password'
     : hostConfig?.authenticationMethod || 'password'
@@ -456,6 +483,30 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
     isSsoMethod(authMethod) && (isSavedAccount || loginStep === 'credentials')
   const ssoButtonLabel =
     hostConfig?.ssoButtonLabel || (t('Login.Sign in with SSO') as string)
+  const showHeading = isSavedAccount || showSsoButton
+  const fieldLabelClassName =
+    'block text-sm font-medium text-textSecondaryNeutral dark:text-textSecondaryNeutralDark'
+  const submitOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      submitButtonRef.current?.focus()
+      handleSubmit(onSubmitForm)(e)
+    }
+  }
+  const loadingIcon = (
+    <FontAwesomeIcon
+      icon={faCircleNotch}
+      className='size-4 animate-spin'
+      aria-hidden='true'
+    />
+  )
+  const signInIcon = (
+    <FontAwesomeIcon
+      icon={faArrowRightToBracket}
+      className='size-4'
+      aria-hidden='true'
+    />
+  )
 
   const RenderConnectionError = ({ handleRefreshConnection }) => {
     return (
@@ -489,7 +540,7 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
   }
 
   return (
-    <div className='mt-7'>
+    <div className='mt-6'>
       {showPasswordChange && expiredLogin ? (
         isPasswordUpdated ? (
           <div className='flex flex-col items-center gap-8 text-center'>
@@ -594,162 +645,165 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
               <div className='space-y-4'>
                 <Button
                   size='large'
-                  fullHeight={true}
                   fullWidth={true}
                   variant='primary'
                   type='submit'
+                  className='h-9 gap-2'
                   disabled={isLoading || otpCode.length !== 6 || otpDisabled}
                 >
+                  {isLoading ? loadingIcon : signInIcon}
                   {t('Login.Sign in')}
-                  {isLoading && (
-                    <FontAwesomeIcon
-                      icon={faCircleNotch}
-                      className='ml-2 size-4 animate-spin'
-                      aria-hidden='true'
-                    />
-                  )}
                 </Button>
               </div>
             </form>
           </div>
         </>
       ) : (
-        <>
-          <div className='flex flex-col gap-1'>
-            <h1 className='text-xl font-medium text-titleLight dark:text-titleDark'>
-              {formTitle}
-            </h1>
-            <p className='text-sm text-gray-600 dark:text-gray-400'>
-              {formDescription}
-            </p>
-          </div>
+        <div className='flex flex-col gap-6'>
+          {showHeading ? (
+            <div className='flex flex-col gap-1'>
+              <h1 className='text-xl font-medium text-titleLight dark:text-titleDark'>
+                {t('Login.Sign in')}
+              </h1>
+              <p className='text-sm text-gray-600 dark:text-gray-400'>
+                {showSsoButton
+                  ? t('Login.SSO description', { host: currentHost })
+                  : t('Login.Credentials description', { host: currentHost })}
+              </p>
+            </div>
+          ) : (
+            <h1 className='sr-only'>{t('Login.Sign in')}</h1>
+          )}
           {error && (
-            <InlineNotification
-              type='error'
-              title={t('Login.Login failed')}
-              className='mt-6'
-            >
+            <InlineNotification type='error' title={t('Login.Login failed')}>
               {error.message}
             </InlineNotification>
           )}
-          {selectedAccount && selectedAccount !== NEW_ACCOUNT && (
-            <div className='mt-6'>
-              <DisplayedAccountLogin
-                account={selectedAccount}
-                imageSrc={selectedAccount.data?.settings.avatar}
-              />
-            </div>
+          {isSavedAccount && (
+            <DisplayedAccountLogin
+              account={selectedAccount as Account}
+              imageSrc={(selectedAccount as Account).data?.settings.avatar}
+            />
           )}
           {connection ? (
-            <form onSubmit={handleSubmit(onSubmitForm)} className='mt-6'>
-              <div className='flex flex-col gap-6'>
-                {!isSavedAccount && loginStep === 'host' && (
-                  <TextInput
-                    {...register('host')}
-                    type='text'
-                    label={t('Login.Host') as string}
-                    helper={errors.host?.message || undefined}
-                    error={!!errors.host?.message}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault()
-                        submitButtonRef.current?.focus()
-                        handleSubmit(onSubmitForm)(e)
-                      }
-                    }}
-                  />
-                )}
-                {!isSavedAccount &&
-                  loginStep === 'credentials' &&
-                  authMethod === 'password' && (
+            <form
+              onSubmit={handleSubmit(onSubmitForm)}
+              className='flex flex-col gap-8'
+            >
+              {!isSavedAccount && authMethod === 'password' && (
+                <>
+                  <div>
+                    <label htmlFor='login-host' className={fieldLabelClassName}>
+                      {t('Login.Host')}
+                    </label>
+                    <TextInput
+                      {...register('host')}
+                      id='login-host'
+                      type='text'
+                      className='mt-2 [&_input]:h-9'
+                      helper={errors.host?.message || undefined}
+                      error={!!errors.host?.message}
+                      onKeyDown={submitOnEnter}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor='login-username'
+                      className={fieldLabelClassName}
+                    >
+                      {t('Login.Username')}
+                    </label>
                     <TextInput
                       {...register('username', {
                         setValueAs: (value) => value?.toLowerCase() || '',
                       })}
+                      id='login-username'
                       type='text'
-                      label={t('Login.Username') as string}
+                      className='mt-2 [&_input]:h-9'
                       helper={errors.username?.message || undefined}
                       error={!!errors.username?.message}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault()
-                          submitButtonRef.current?.focus()
-                          handleSubmit(onSubmitForm)(e)
-                        }
-                      }}
+                      onKeyDown={submitOnEnter}
                     />
-                  )}
-                {authMethod === 'password' &&
-                  (isSavedAccount || loginStep === 'credentials') && (
-                    <TextInput
-                      {...register('password')}
-                      label={t('Login.Password') as string}
-                      type={pwdVisible ? 'text' : 'password'}
-                      icon={pwdVisible ? EyeSlashIcon : EyeIcon}
-                      onIconClick={() => setPwdVisible(!pwdVisible)}
-                      iconLabel={
-                        t(
-                          pwdVisible
-                            ? 'Common.Hide password'
-                            : 'Common.Show password',
-                        ) as string
-                      }
-                      trailingIcon={true}
-                      helper={errors.password?.message || undefined}
-                      error={!!errors.password?.message}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault()
-                          submitButtonRef.current?.focus()
-                          handleSubmit(onSubmitForm)(e)
-                        }
-                      }}
-                    />
-                  )}
-                {showSsoButton ? (
-                  <div className='flex flex-col gap-4'>
-                    <Button
-                      type='button'
-                      variant='primary'
-                      disabled={!hostConfig?.ssoLoginUrl}
-                      onClick={handleSsoLogin}
-                    >
-                      {ssoButtonLabel}
-                    </Button>
-                    {(hostConfig?.ssoIdpName || hostConfig?.ssoIdpLogo) && (
-                      <div className='flex items-center justify-center gap-2'>
-                        {hostConfig?.ssoIdpLogo && (
-                          <img
-                            src={hostConfig.ssoIdpLogo}
-                            alt=''
-                            className='h-5 w-auto'
-                          />
-                        )}
-                        {hostConfig?.ssoIdpName && (
-                          <span className='text-sm text-gray-600 dark:text-gray-400'>
-                            {hostConfig.ssoIdpName}
-                          </span>
-                        )}
-                      </div>
-                    )}
                   </div>
-                ) : (
-                  <Button ref={submitButtonRef} type='submit' variant='primary'>
-                    {!isSavedAccount && loginStep === 'host'
-                      ? t('Login.Continue')
-                      : t('Login.Sign in')}
+                </>
+              )}
+              {authMethod === 'password' && (
+                <div>
+                  <label
+                    htmlFor='login-password'
+                    className={fieldLabelClassName}
+                  >
+                    {t('Login.Password')}
+                  </label>
+                  <TextInput
+                    {...register('password')}
+                    id='login-password'
+                    type={pwdVisible ? 'text' : 'password'}
+                    className='mt-2 [&_input]:h-9'
+                    icon={pwdVisible ? EyeSlashIcon : EyeIcon}
+                    onIconClick={() => setPwdVisible(!pwdVisible)}
+                    iconLabel={
+                      t(
+                        pwdVisible
+                          ? 'Common.Hide password'
+                          : 'Common.Show password',
+                      ) as string
+                    }
+                    trailingIcon={true}
+                    helper={errors.password?.message || undefined}
+                    error={!!errors.password?.message}
+                    onKeyDown={submitOnEnter}
+                  />
+                </div>
+              )}
+              {showSsoButton ? (
+                <div className='flex flex-col gap-4'>
+                  <Button
+                    type='button'
+                    variant='primary'
+                    className='h-9 gap-2'
+                    disabled={!hostConfig?.ssoLoginUrl || isLoading}
+                    onClick={handleSsoLogin}
+                  >
+                    {isLoading ? loadingIcon : signInIcon}
+                    {ssoButtonLabel}
                   </Button>
-                )}
-              </div>
+                  {(hostConfig?.ssoIdpName || hostConfig?.ssoIdpLogo) && (
+                    <div className='flex items-center justify-center gap-2'>
+                      {hostConfig?.ssoIdpLogo && (
+                        <img
+                          src={hostConfig.ssoIdpLogo}
+                          alt=''
+                          className='h-5 w-auto'
+                        />
+                      )}
+                      {hostConfig?.ssoIdpName && (
+                        <span className='text-sm text-gray-600 dark:text-gray-400'>
+                          {hostConfig.ssoIdpName}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Button
+                  ref={submitButtonRef}
+                  type='submit'
+                  variant='primary'
+                  className='h-9 gap-2'
+                  disabled={isLoading}
+                >
+                  {isLoading ? loadingIcon : signInIcon}
+                  {t('Login.Sign in')}
+                </Button>
+              )}
             </form>
           ) : (
-            <div>
-              <RenderConnectionError
-                handleRefreshConnection={handleRefreshConnection}
-              />
-            </div>
+            <RenderConnectionError
+              handleRefreshConnection={handleRefreshConnection}
+            />
           )}
-        </>
+        </div>
       )}
     </div>
   )

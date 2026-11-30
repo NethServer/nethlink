@@ -263,6 +263,10 @@ export const useNethVoiceAPI = (
               throw expiredError
             } else if (reason.response?.status === 401) {
               throw new Error('Wrong username or password')
+            } else if (reason.response?.status === 429) {
+              throw new Error('Too many failed attempts')
+            } else if (reason.response?.status >= 500) {
+              throw new Error('Server error')
             } else if (reason.message === 'User not authorized for NethLink') {
               throw reason
             } else if (
