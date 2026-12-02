@@ -21,6 +21,7 @@ const OUT = [
   'chat-island-status',
   'chat-island-unread',
   'chat-island-conversations',
+  'chat-island-chat-users',
 ]
 
 export function ChatIslandPage() {

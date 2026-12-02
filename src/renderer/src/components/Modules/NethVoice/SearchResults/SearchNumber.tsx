@@ -9,7 +9,7 @@ import { useFavouriteModule } from '../Speeddials/hook/useFavouriteModule'
 import { ClassNames } from '@renderer/utils'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMessage, faEye } from '@fortawesome/free-solid-svg-icons'
-import { openChat } from '@renderer/hooks/useChatBridge'
+import { openChat, useCanChatWith } from '@renderer/hooks/useChatBridge'
 import { CustomThemedTooltip } from '@renderer/components/Nethesis/CustomThemedTooltip'
 
 export interface SearchNumberProps {
@@ -23,6 +23,7 @@ export function SearchNumber({ user, className, onClick }: SearchNumberProps) {
   const [searchText] = phoneBookModule.searchTextState
   const [operators] = useNethlinkData('operators')
   const [chatStatus] = useNethlinkData('chatStatus')
+  const canChatWith = useCanChatWith()
   const { isSearchAlsoAFavourite } = useFavouriteModule()
 
   const getUsernameFromPhoneNumber = (number: string) => {
@@ -129,7 +130,7 @@ export function SearchNumber({ user, className, onClick }: SearchNumberProps) {
           />
         </div>
         {/* An operator: chat with them */}
-        {username && chatStatus === 'online' && (
+        {canChatWith(username) && chatStatus === 'online' && (
           <>
             <Button
               variant='ghost'
