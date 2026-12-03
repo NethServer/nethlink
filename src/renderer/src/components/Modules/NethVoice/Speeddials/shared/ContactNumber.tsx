@@ -14,7 +14,7 @@ import { useTheme } from '@renderer/theme/Context'
 import { ContactNameAndActions } from '@renderer/components/Modules/NethVoice/BaseModule/ContactNameAndAction'
 import classNames from 'classnames'
 import { Button } from '@renderer/components/Nethesis'
-import { openChat } from '@renderer/hooks/useChatBridge'
+import { openChat, useCanChatWith } from '@renderer/hooks/useChatBridge'
 import { CustomThemedTooltip } from '@renderer/components/Nethesis/CustomThemedTooltip'
 
 export interface SpeedDialNumberProps {
@@ -36,6 +36,7 @@ export function ContactNumber({
   const { theme: nethTheme } = useTheme()
   const [operators] = useNethlinkData('operators')
   const [chatStatus] = useNethlinkData('chatStatus')
+  const canChatWith = useCanChatWith()
   const username =
     operators?.extensions[speedDial.speeddial_num || '']?.username
 
@@ -61,7 +62,7 @@ export function ContactNumber({
       />
 
       {/* An operator: chat with them */}
-      {username && chatStatus === 'online' && (
+      {canChatWith(username) && chatStatus === 'online' && (
         <>
           <Button
             variant='ghost'

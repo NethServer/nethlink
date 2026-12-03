@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useNethlinkData } from '@renderer/store'
 import { IPC_EVENTS } from '@shared/constants'
 import { contactsFromOperators } from '@nethesis/chat-island'
@@ -11,11 +11,26 @@ export const openChat = (username?: string) =>
     username ? { username } : undefined,
   )
 
+/** Whether a colleague has the chat too (everyone while the island has not said). */
+export function useCanChatWith() {
+  const [chatUsers] = useNethlinkData('chatUsers')
+  const set = useMemo(
+    () => (chatUsers ? new Set(chatUsers) : null),
+    [chatUsers],
+  )
+  return useCallback(
+    (username?: string): username is string =>
+      !!username && (!set || set.has(username)),
+    [set],
+  )
+}
+
 /** Island state for NethLink, and the operators for the island. */
 export function useChatBridge(username?: string) {
   const [chatStatus, setChatStatus] = useNethlinkData('chatStatus')
   const [, setChatUnread] = useNethlinkData('chatUnread')
   const [, setChatConversations] = useNethlinkData('chatConversations')
+  const [, setChatUsers] = useNethlinkData('chatUsers')
   const [operators] = useNethlinkData('operators')
   const up = !!chatStatus
 
@@ -25,6 +40,8 @@ export function useChatBridge(username?: string) {
       if (name === 'chat-island-unread') setChatUnread(detail?.total ?? 0)
       if (name === 'chat-island-conversations')
         setChatConversations(detail?.conversations ?? [])
+      if (name === 'chat-island-chat-users' && Array.isArray(detail?.users))
+        setChatUsers(detail.users)
     })
     // The chat window may be up already: ask for its state.
     window.electron.send(IPC_EVENTS.CHAT_TO_ISLAND, 'chat-sync')
