@@ -542,6 +542,8 @@ export type NethLinkPageData = {
   chatStatus?: string
   chatUnread?: number
   chatConversations?: ChatConversation[]
+  // Operators whose profile has the chat, from the island; undefined: not known, everyone.
+  chatUsers?: string[]
 }
 
 // One row of the chat-island-conversations event.
@@ -552,6 +554,7 @@ export type ChatConversation = {
   avatar?: string
   online: boolean
   inactive?: boolean
+  nochat?: boolean // in the CTI without the chat in their profile: read-only
   owner?: boolean
   unread: number
   members?: string[]

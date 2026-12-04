@@ -11,7 +11,8 @@ const PAD = 24
 // Room on both sides of the island for a head's tooltip, kept even when none shows: a window resized on hover jitters.
 // The same on both sides (and 2rem above and below), so a new corner leaves the dock where it is.
 const TIP = 240
-// Linux gets no mouse moves through an ignoring window, so there the window widens for the tooltip instead.
+// Linux gets no mouse moves through an ignoring window, so there the heads get the system's tooltips:
+// a drawn one would widen the window on hover, and X11 moves and resizes it in two steps, so the dock flickers.
 const THROUGH = !navigator.userAgent.includes('Linux')
 // The chat windows can move to the CTI, and back from there: the person's choice, kept on the chat server.
 const MOVE_TO_CTI = { host: 'cti' as const, label: 'NethVoice CTI' }
@@ -20,6 +21,7 @@ const OUT = [
   'chat-island-status',
   'chat-island-unread',
   'chat-island-conversations',
+  'chat-island-chat-users',
 ]
 
 export function ChatIslandPage() {
@@ -76,7 +78,6 @@ export function ChatIslandPage() {
     }
     let observer: ResizeObserver | undefined
     let watched: Element | null = null
-    let unhover = () => {}
     let last = ''
     // The island may replace its root: watch whichever one is in the page.
     const timer = setInterval(() => {
@@ -84,7 +85,6 @@ export function ChatIslandPage() {
       if (root === watched) return
       observer?.disconnect()
       observer = undefined
-      unhover()
       watched = root
       if (!root) {
         window.electron.send(IPC_EVENTS.CHAT_ISLAND_RESIZE, { w: 0, h: 0 })
@@ -94,14 +94,6 @@ export function ChatIslandPage() {
       const send = () => {
         const r = root.getBoundingClientRect()
         const d = root.lastElementChild?.getBoundingClientRect()
-        // A head's tooltip sticks out of the island toward the screen.
-        const t = THROUGH
-          ? undefined
-          : [...root.querySelectorAll('[role=tooltip]')]
-              .find((e) => e.getClientRects().length)
-              ?.getBoundingClientRect()
-        const width =
-          r.width + (t ? Math.max(0, r.left - t.left, t.right - r.right) : 0)
         const dock = d && { x: d.x, y: d.y, w: d.width, h: d.height }
         const size =
           r.width < 8
@@ -115,7 +107,7 @@ export function ChatIslandPage() {
                   corner,
                 }
               : {
-                  w: Math.ceil(width + 16 + PAD),
+                  w: Math.ceil(r.width + 16 + PAD),
                   h: Math.ceil(r.height + 20 + PAD),
                   dock,
                   corner,
@@ -127,21 +119,12 @@ export function ChatIslandPage() {
         window.electron.send(IPC_EVENTS.CHAT_ISLAND_RESIZE, size)
       }
       observer = new ResizeObserver(send)
-      if (!THROUGH) {
-        root.addEventListener('mouseover', send)
-        root.addEventListener('mouseout', send)
-        unhover = () => {
-          root.removeEventListener('mouseover', send)
-          root.removeEventListener('mouseout', send)
-        }
-      }
       observer.observe(root)
       if (root.lastElementChild) observer.observe(root.lastElementChild)
     }, 200)
     return () => {
       clearInterval(timer)
       observer?.disconnect()
-      unhover()
     }
     // A new corner moves the dock inside the window without resizing it: observe again, which reports at once.
   }, [on, corner])
@@ -288,6 +271,7 @@ export function ChatIslandPage() {
         newChatButton={false}
         maxHeads={5}
         notifications='auto'
+        nativeTooltips={!THROUGH}
         accent='blue'
         language={i18next.language}
         headless={host === 'cti'}
