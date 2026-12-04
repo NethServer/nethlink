@@ -213,9 +213,9 @@ function startLogger() {
       fs.appendFile(
         logFilePath,
         `App Version: ${app.getVersion()}\n`,
-        (err) => {
-          if (err) throw err
-        },
+        // never throw here: the uncaughtException handler would log the error
+        // again and loop as long as the file cannot be written
+        (err) => err && console.error('cannot write the log file', err.code),
       )
     }
     if (!message) {
@@ -230,7 +230,7 @@ function startLogger() {
       message = callerLine
     }
     fs.appendFile(logFilePath, message + '\n', (err) => {
-      if (err) throw err
+      if (err) console.error('cannot write the log file', err.code)
     })
     isDev() && console.log(message)
   }
