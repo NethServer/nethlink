@@ -1,39 +1,23 @@
 import moment from 'moment'
 import { isDev } from './utils'
 
-type LogLevel = 'INFO' | 'DEBUG' | 'WARNING' | 'ERROR'
-
-// JSON.stringify turns an Error into {}: keep its name and message
-function formatParam(param: any): string {
-  if (param instanceof Error) {
-    return `${param.name}: ${param.message}`
-  }
-  if (typeof param === 'object') {
-    try {
-      return JSON.stringify(param)
-    } catch {
-      return String(param)
-    }
-  }
-  return param
-}
-
 export class Log {
   private static log = async (
     consoleFunc: (...args: any[]) => void,
-    level: LogLevel,
     message?: any,
     ...optionalParams: any[]
   ) => {
-    // in production only warnings and errors reach the log file, so that the
-    // problems on the customers' PCs can be diagnosed without filling it
-    if (isDev() || level === 'WARNING' || level === 'ERROR') {
+    if (isDev()) {
       const now = moment()
       const callerLine = ''
 
-      let formattedMessage = `${now.format('HH:mm:ss.SSSZ')} ##PAGE## ${callerLine}${level} ${formatParam(
-        message,
-      )} ${optionalParams.map(formatParam).join(' ')}`
+      let formattedMessage = `${now.format('HH:mm:ss.SSSZ')} ##PAGE## ${callerLine}${
+        typeof message === 'object' ? JSON.stringify(message) : message
+      } ${optionalParams
+        .map((param) =>
+          typeof param === 'object' ? JSON.stringify(param) : param,
+        )
+        .join(' ')}`
 
       const pageMaxSplit = 20
       const ast = Array(pageMaxSplit)
@@ -46,8 +30,7 @@ export class Log {
           '##PAGE##',
           `[${'backendpage'.concat(ast).substring(0, pageMaxSplit)}]`,
         )
-        // emit has no real event: the listener reads the message as 2nd argument
-        ipcMain.emit('log-message', {}, formattedMessage)
+        ipcMain.emit('log-message', formattedMessage)
       } catch (err) {
         formattedMessage = formattedMessage.replace(
           '##PAGE##',

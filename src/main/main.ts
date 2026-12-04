@@ -200,58 +200,23 @@ async function startLocalization() {
   Log.info(config)
   await i18next.use(Backend).use(electronDetector).init(config)
 }
-// Days of log files kept: enough for a ticket opened after a problem, also
-// over a weekend
-const LOG_RETENTION_DAYS = 3
-
 function startLogger() {
-  const logDir = path.join(app.getPath('userData'), 'logs')
-  // one file a day: the date is checked at every write, because the app can
-  // stay open for days
-  let currentDay = ''
-  let logFilePath = ''
-
-  const localDay = () => {
-    const now = new Date()
-    const pad = (n: number) => String(n).padStart(2, '0')
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-  }
-
-  // never throw on a failed write: the uncaughtException handler would log
-  // the error again and loop as long as the file cannot be written
-  const onWriteError = (err: NodeJS.ErrnoException | null) => {
-    if (err) console.error('cannot write the log file', err.code)
-  }
-
-  const deleteOldLogFiles = () => {
-    const limit = Date.now() - LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000
-    if (!fs.existsSync(logDir)) return
-    try {
-      for (const file of fs.readdirSync(logDir)) {
-        if (!/^app_.*\.log$/.test(file)) continue
-        const filePath = path.join(logDir, file)
-        if (fs.statSync(filePath).mtimeMs < limit) fs.rmSync(filePath)
-      }
-    } catch (e: any) {
-      console.error('cannot delete the old log files', e?.code || e)
-    }
-  }
-
-  const updateLogFilePath = () => {
-    const day = localDay()
-    if (day === currentDay) return
-    currentDay = day
-    logFilePath = path.join(
-      logDir,
-      `app_${day}_${store.assignedInstanceID}.log`,
-    )
-    deleteOldLogFiles()
-  }
-
+  const today = new Date().toISOString().split('T')[0]
+  const logFilePath = path.join(
+    app.getPath('userData'),
+    `./logs/app_${today}_${store.assignedInstanceID}.log`,
+  )
   const logOnFile = async (message) => {
-    updateLogFilePath()
+    const logDir = path.dirname(logFilePath)
     if (!fs.existsSync(logDir)) {
       fs.mkdirSync(logDir, { recursive: true })
+      fs.appendFile(
+        logFilePath,
+        `App Version: ${app.getVersion()}\n`,
+        (err) => {
+          if (err) throw err
+        },
+      )
     }
     if (!message) {
       // Create new object error to get stack trace
@@ -264,21 +229,25 @@ function startLogger() {
       const callerLine = stackLines?.[2].split('at ')[1]
       message = callerLine
     }
-    fs.appendFile(logFilePath, message + '\n', onWriteError)
+    fs.appendFile(logFilePath, message + '\n', (err) => {
+      if (err) throw err
+    })
     isDev() && console.log(message)
   }
-  // Log already filters by level: info and debug only in dev, warnings and errors always
-  ipcMain.on('log-message', (_e, message) => {
-    if (message) logOnFile(message)
+  ipcMain.on('log-message', (e, message) => {
+    if (message && isDev()) logOnFile(message)
   })
   // Always log PhoneIsland renderer messages (for audio diagnostics in production)
   ipcMain.on('phone-island-log', (_e, message) => {
     if (message) logOnFile(message)
   })
 
-  // the file of the day is kept across restarts: a restart right after a
-  // problem must not delete its logs. Mark where each start begins.
-  logOnFile(`--- NethLink ${app.getVersion()} started ---`)
+  function deleteLogFile() {
+    if (fs.existsSync(logFilePath)) {
+      fs.rmSync(logFilePath)
+    }
+  }
+  deleteLogFile()
 }
 
 /**
