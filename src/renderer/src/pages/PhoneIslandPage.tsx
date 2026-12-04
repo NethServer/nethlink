@@ -15,12 +15,14 @@ import {
 } from '@renderer/hooks/usePhoneIslandEventListeners'
 import { useInitialize } from '@renderer/hooks/useInitialize'
 import { useLoggedNethVoiceAPI } from '@renderer/hooks/useLoggedNethVoiceAPI'
+import { useFakeHeadset } from '@renderer/hooks/useFakeHeadset'
 export function PhoneIslandPage() {
   const [account] = useSharedState('account')
   const [dataConfig, setDataConfig] = useState<string | undefined>(undefined)
   const { phoneIsalndSizes, events } = usePhoneIslandEventListener()
   const { createDataConfig, dispatchAndWait } = usePhoneIsland()
   const { NethVoiceAPI } = useLoggedNethVoiceAPI()
+  useFakeHeadset()
 
   const deviceInformationObject = useRef<Extension | undefined>(undefined)
   const isDataConfigCreated = useRef<boolean>(false)
@@ -144,6 +146,16 @@ export function PhoneIslandPage() {
             },
           )
         }
+      },
+    )
+
+    window.electron.receive(
+      IPC_EVENTS.CHANGE_HEADSET_CONTROL,
+      (enabled: boolean) => {
+        eventDispatch(
+          PHONE_ISLAND_EVENTS['phone-island-headset-enabled-change'],
+          { enabled },
+        )
       },
     )
 
@@ -396,6 +408,8 @@ export function PhoneIslandPage() {
         },
       )
       attachedListener.current = true
+      // the island told the state of the headsets before the listeners were there
+      eventDispatch(PHONE_ISLAND_EVENTS['phone-island-headset-status'])
     }
   }, [account, dataConfig])
 

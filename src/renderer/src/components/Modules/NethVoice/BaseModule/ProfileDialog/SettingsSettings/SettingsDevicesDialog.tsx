@@ -13,6 +13,7 @@ import {
   faVideo as VideoInputsIcon,
   faChevronDown as DropdownIcon,
   faCheck as SelectedIcon,
+  faHeadphonesSimple as HeadsetIcon,
 } from '@fortawesome/free-solid-svg-icons'
 import { CustomThemedTooltip } from '@renderer/components/Nethesis/CustomThemedTooltip'
 import { Dropdown } from '@renderer/components/Nethesis/dropdown'
@@ -20,6 +21,7 @@ import { DropdownItem } from '@renderer/components/Nethesis/dropdown/DropdownIte
 import { DropdownHeader } from '@renderer/components/Nethesis/dropdown/DropdownHeader'
 import { Log } from '@shared/utils/logger'
 import { delay } from '@shared/utils/utils'
+import classNames from 'classnames'
 
 type DeviceType = 'audioInput' | 'audioOutput' | 'videoInput'
 const LOCALSTORAGE_KEYS = {
@@ -65,6 +67,10 @@ export function SettingsDeviceDialog() {
   const [account, setAccount] = useSharedState('account')
   const [, setIsDeviceDialogOpen] = useNethlinkData('isDeviceDialogOpen')
   const [theme] = useSharedState('theme')
+  const [headset] = useSharedState('headset')
+  const [headsetEnabled, setHeadsetEnabled] = useState(
+    headset?.enabled !== false,
+  )
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
   const [devices, setDevices] = useState<{
     audioInput: MediaDeviceInfo[]
@@ -150,6 +156,9 @@ export function SettingsDeviceDialog() {
 
     await delay(100)
     window.electron.send(IPC_EVENTS.CHANGE_PREFERRED_DEVICES, formData)
+    if (headsetEnabled !== (headset?.enabled !== false)) {
+      window.electron.send(IPC_EVENTS.CHANGE_HEADSET_CONTROL, headsetEnabled)
+    }
     setIsDeviceDialogOpen(false)
   }
 
@@ -268,6 +277,56 @@ export function SettingsDeviceDialog() {
                   </div>
                 </div>
               ),
+            )}
+            {/* the window is short: one row as the ones above, no room for a description */}
+            {headset?.supported && (
+              <div className='flex min-h-[52px] flex-row items-center justify-between gap-2'>
+                <div className='flex min-w-0 flex-row items-center gap-2'>
+                  <FontAwesomeIcon
+                    icon={HeadsetIcon}
+                    className='size-4 shrink-0'
+                    aria-hidden='true'
+                  />
+                  <div className='flex min-w-0 flex-col'>
+                    <label htmlFor='headset-call-controls' className='truncate'>
+                      {t('Devices.Headset call controls')}
+                    </label>
+                    <span className='truncate text-xs leading-4 text-textSecondaryNeutral dark:text-textSecondaryNeutralDark'>
+                      {!headsetEnabled
+                        ? t('Devices.Headset call controls description')
+                        : headset.devices.length > 0
+                          ? t('Devices.Headset in use', {
+                              name: headset.devices
+                                .map((d) => d.name)
+                                .join(', '),
+                            })
+                          : t('Devices.No headset found')}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  id='headset-call-controls'
+                  type='button'
+                  role='switch'
+                  aria-checked={headsetEnabled}
+                  onClick={() => setHeadsetEnabled((prev) => !prev)}
+                  className={classNames(
+                    'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ease-out',
+                    'focus:outline-none focus:ring-2 focus:ring-primaryRing focus:ring-offset-2 focus:ring-offset-elevationL1 dark:focus:ring-primaryRingDark dark:focus:ring-offset-bgDark',
+                    headsetEnabled
+                      ? 'bg-productPrimaryNethlinkActive dark:bg-productPrimaryNethlinkActiveDark'
+                      : 'bg-surfaceToggleBackgroundDisabled dark:bg-surfaceToggleBackgroundDisabledDark',
+                  )}
+                >
+                  <span
+                    aria-hidden='true'
+                    className={classNames(
+                      'block size-[18px] rounded-full bg-white shadow-lightXs transition-transform duration-200 ease-out',
+                      headsetEnabled ? 'translate-x-5' : 'translate-x-0',
+                    )}
+                  />
+                </button>
+              </div>
             )}
           </div>
         </div>

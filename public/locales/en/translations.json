@@ -917,6 +917,10 @@
     "Parking timeout very soon": "The parking time is almost over"
   },
   "Devices": {
+    "Headset call controls": "Headset call controls",
+    "Headset call controls description": "Answer, end, mute and hold calls from a USB headset",
+    "Headset in use": "In use: {{name}}",
+    "No headset found": "No headset with call controls found",
     "Web phone": "Web phone",
     "Landline phone": "Landline phone",
     "Device name": "Device name",
