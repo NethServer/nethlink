@@ -506,7 +506,7 @@ export const useNethVoiceAPI = (
         if (account) {
           const res = await _GET(
             buildApiPath(
-              `/historycall/interval/user/${account.username}/${from}/${to}?offset=0&limit=15&sort=time%20desc&removeLostCalls=undefined`,
+              `/historycall/interval/user/${account.username}/${from}/${to}?offset=0&limit=15&sort=time%20desc&removeLostCalls=undefined&skipCount=true`,
             ),
           )
           return res
