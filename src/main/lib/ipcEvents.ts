@@ -69,7 +69,9 @@ function onConnectionStateChange(state: any) {
   if (connection === false && previous === true) {
     const isNethLinkFocused =
       NethLinkController.instance?.window?.getWindow()?.isFocused() ?? false
-    if (!isNethLinkFocused) {
+    const isAlertToastShown =
+      PhoneIslandController.instance?.isToastShown ?? false
+    if (!isNethLinkFocused && !isAlertToastShown) {
       new Notification({
         title: `${t('Common.Connection lost notification title')}`,
         body: `${t('Common.Connection lost notification body')}`,
