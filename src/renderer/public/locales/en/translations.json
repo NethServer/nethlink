@@ -86,7 +86,7 @@
     "No internet connection title": "No internet connection",
     "No internet connection description": "Please check your connection and try again",
     "Refresh": "Refresh",
-    "Connection lost banner": "No connection: you can't make or receive calls",
+    "Connection lost banner": "No internet connection: you can't make or receive calls",
     "Connection lost notification title": "NethLink is not connected",
     "Connection lost notification body": "You can't make or receive calls until the connection is back",
     "Answer phone to start recording": "Answer phone to start recording",

@@ -23,7 +23,7 @@ export const ConnectionBanner = ({ onRetry }: ConnectionBannerProps) => {
       <button
         type='button'
         onClick={onRetry}
-        className='shrink-0 rounded text-sm font-medium text-amber-800 underline hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-100 dark:hover:text-white'
+        className='shrink-0 rounded text-sm font-medium text-amber-800 underline hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark dark:text-amber-100 dark:hover:text-white'
       >
         {t('Common.Retry')}
       </button>
