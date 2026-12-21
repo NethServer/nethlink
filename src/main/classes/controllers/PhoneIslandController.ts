@@ -278,6 +278,14 @@ export class PhoneIslandController {
     const { w, h, mode } = size
     const isHidden = w <= 0 || h <= 0
     if (mode === 'toast' && !isHidden) {
+      const currentBounds = window.getBounds()
+      if (
+        !this.isToastShown &&
+        window.isVisible() &&
+        this.isValidVisibleBounds(currentBounds)
+      ) {
+        this.savePhoneIslandPosition(currentBounds)
+      }
       const toastBounds = this.getToastBounds(size)
       this.isToastShown = true
       window.setBounds(toastBounds, false)
