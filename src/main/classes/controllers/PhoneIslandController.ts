@@ -6,9 +6,12 @@ import { once } from '@/lib/ipcEvents'
 import { screen } from 'electron'
 import { Extension, PhoneIslandPosition, Size } from '@shared/types'
 
+const TOAST_MARGIN = 8
+
 export class PhoneIslandController {
   static instance: PhoneIslandController
   window: PhoneIslandWindow
+  isToastShown = false
   private lastVisibleBounds: Electron.Rectangle | undefined
 
   private isValidVisibleBounds(
@@ -250,10 +253,84 @@ export class PhoneIslandController {
     this.window = new PhoneIslandWindow()
   }
 
+  private getToastBounds(size: Size): Electron.Rectangle {
+    const { workArea } = screen.getPrimaryDisplay()
+    const width = Math.min(size.w, workArea.width)
+    const height = Math.min(size.h, workArea.height)
+    return {
+      x: workArea.x + workArea.width - width - TOAST_MARGIN,
+      y:
+        process.platform === 'win32'
+          ? workArea.y + workArea.height - height - TOAST_MARGIN
+          : workArea.y + TOAST_MARGIN,
+      width,
+      height,
+    }
+  }
+
+  private getIslandBounds(size: Size): Electron.Rectangle {
+    return this.lastVisibleBounds
+      ? this.getBoundsForSize(this.lastVisibleBounds, size)
+      : this.resolveWindowsBounds(size)
+  }
+
+  private resizeToast(window: Electron.BrowserWindow, size: Size) {
+    const { w, h, mode } = size
+    const isHidden = w <= 0 || h <= 0
+    if (mode === 'toast' && !isHidden) {
+      const currentBounds = window.getBounds()
+      if (
+        !this.isToastShown &&
+        window.isVisible() &&
+        this.isValidVisibleBounds(currentBounds)
+      ) {
+        this.savePhoneIslandPosition(currentBounds)
+      }
+      const toastBounds = this.getToastBounds(size)
+      this.isToastShown = true
+      window.setBounds(toastBounds, false)
+      PhoneIslandWindow.currentSize = { width: w, height: h }
+      if (!window.isVisible()) {
+        window.showInactive()
+        window.setAlwaysOnTop(true, 'screen-saver')
+        Log.info(
+          `PhoneIsland toast shown at (${toastBounds.x}, ${toastBounds.y}) size ${toastBounds.width}x${toastBounds.height}`,
+        )
+      }
+      return
+    }
+    this.isToastShown = false
+    if (isHidden) {
+      const current = window.getBounds()
+      window.hide()
+      window.setBounds(
+        this.getIslandBounds({ w: current.width, h: current.height }),
+        false,
+      )
+      Log.info('PhoneIsland toast hidden')
+      return
+    }
+    const islandBounds = this.getIslandBounds(size)
+    window.setBounds(islandBounds, false)
+    PhoneIslandWindow.currentSize = { width: w, height: h }
+    if (!window.isVisible()) {
+      window.show()
+      window.setAlwaysOnTop(true, 'screen-saver')
+    }
+    this.rememberVisibleBounds(islandBounds)
+    Log.info(
+      `PhoneIsland moved from the toast to (${islandBounds.x}, ${islandBounds.y}) size ${islandBounds.width}x${islandBounds.height}`,
+    )
+  }
+
   resize(size: Size) {
     try {
       const { w, h } = size
       const window = this.window.getWindow()
+      if (window && (size.mode === 'toast' || this.isToastShown)) {
+        this.resizeToast(window, size)
+        return
+      }
       if (window) {
         const bounds = window.getBounds()
         this.rememberVisibleBounds(bounds)

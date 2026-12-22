@@ -5,6 +5,8 @@
 @layer base {
   html {
     font-family: 'Poppins', system-ui, sans-serif;
+    --pi-focus-ring: 59 130 246;
+    --pi-focus-ring-dark: 147 197 253;
     @apply h-full;
   }
 
