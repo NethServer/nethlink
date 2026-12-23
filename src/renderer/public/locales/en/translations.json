@@ -106,7 +106,7 @@
   "Login": {
     "Welcome": "Welcome",
     "User": "User",
-    "Host": "NethVoice CTI host",
+    "Host": "Web address",
     "Username": "Username",
     "Password": "Password",
     "Sign in": "Sign in",
@@ -115,7 +115,7 @@
     "User not autorized": "User not autorized",
     "Contact administrator for access": "Contact administrator for access",
     "Wrong username or password": "Wrong username or password",
-    "Wrong host or username or password": "Wrong host or username or password",
+    "Wrong host or username or password": "Wrong web address, username or password",
     "Network connection is lost": "Network connection is lost",
     "Login failed": "Login failed",
     "Use Another Account": "Use another account",
@@ -138,13 +138,16 @@
     },
     "Continue": "Continue",
     "Add account": "Add account",
-    "Host step description": "Enter the address of your NethVoice CTI.",
+    "Host step description": "Enter the address you use to open NethVoice CTI in the browser.",
     "Credentials description": "Sign in to {{host}} with your NethVoice CTI username and password.",
     "Choose an account": "Choose an account",
     "Account details": "{{extension}} - {{host}}",
     "Remove account": "Remove account",
     "Remove account description": "Account {{username}} will be removed from the list. You can sign in with it again at any time.",
-    "Remove": "Remove"
+    "Remove": "Remove",
+    "Host placeholder": "e.g. cti.company.com",
+    "Host unreachable title": "Cannot reach NethVoice CTI",
+    "Host unreachable description": "Check the web address and the connection, then try again."
   },
   "SplashScreen": {
     "Description": "Welcome to NethLink, a desktop solution for seamless communication. Make and receive calls, save contacts to your phonebook and much more.",

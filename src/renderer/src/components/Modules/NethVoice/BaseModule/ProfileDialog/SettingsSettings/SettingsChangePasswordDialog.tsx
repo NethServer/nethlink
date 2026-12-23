@@ -99,7 +99,7 @@ export function SettingsChangePasswordDialog() {
     // the first password field gets the focus
     <Modal show={true} onClose={close} themeMode={parseThemeToClassName(theme)}>
       {/* taller than the default window: the title and the buttons stay, the fields scroll */}
-      <div className='flex max-h-[calc(100vh-2rem)] w-96 max-w-full flex-col text-textPrimaryNeutral dark:text-textPrimaryNeutralDark'>
+      <div className='flex max-h-[calc(100vh-2rem)] w-96 max-w-full sm:w-full flex-col text-textPrimaryNeutral dark:text-textPrimaryNeutralDark'>
         <div className='flex shrink-0 flex-col gap-2 px-6 pb-6 pt-6'>
           <DialogTitle className='text-lg font-medium leading-7'>
             {t('Password.Change password')}

@@ -203,7 +203,7 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
   function handleHostNext(data: LoginData) {
     const host = cleanHost(data.host)
     if (!host) {
-      setError(() => new Error(t('Login.Wrong host or username or password')!))
+      setError(() => new Error(t('Login.Host unreachable description')!))
       return
     }
     setIsLoading(true)
@@ -219,7 +219,7 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
         }
       } else {
         Log.warning('LOGIN unable to read the host configuration', res.error)
-        setError(() => new Error(t('Login.Network connection is lost')!))
+        setError(() => new Error(t('Login.Host unreachable description')!))
       }
     }
     window.electron.send(IPC_EVENTS.GET_HOST_CONFIG, host)
@@ -626,7 +626,11 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
           {error && (
             <InlineNotification
               type='error'
-              title={t('Login.Login failed')}
+              title={
+                !isSavedAccount && loginStep === 'host'
+                  ? t('Login.Host unreachable title')
+                  : t('Login.Login failed')
+              }
               className='mt-6'
             >
               {error.message}
@@ -648,6 +652,7 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
                     {...register('host')}
                     type='text'
                     label={t('Login.Host') as string}
+                    placeholder={t('Login.Host placeholder') as string}
                     helper={errors.host?.message || undefined}
                     error={!!errors.host?.message}
                     onKeyDown={(e) => {

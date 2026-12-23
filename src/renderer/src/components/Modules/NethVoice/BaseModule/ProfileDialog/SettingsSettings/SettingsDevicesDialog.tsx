@@ -21,6 +21,7 @@ import { DropdownItem } from '@renderer/components/Nethesis/dropdown/DropdownIte
 import { DropdownHeader } from '@renderer/components/Nethesis/dropdown/DropdownHeader'
 import { Log } from '@shared/utils/logger'
 import { delay } from '@shared/utils/utils'
+import { useIsTruncated } from '@renderer/hooks/useIsTruncated'
 import classNames from 'classnames'
 
 type DeviceType = 'audioInput' | 'audioOutput' | 'videoInput'
@@ -181,6 +182,16 @@ export function SettingsDeviceDialog() {
     videoInput: t('TopBar.Camera'),
   }
 
+  const headsetDescription = !headsetEnabled
+    ? t('Devices.Headset call controls description')
+    : headset?.devices?.length
+      ? t('Devices.Headset in use', {
+          name: headset.devices.map((d) => d.name).join(', '),
+        })
+      : t('Devices.No headset found')
+  const [headsetDescriptionRef, isHeadsetDescriptionTruncated] =
+    useIsTruncated<HTMLSpanElement>([headsetDescription, headset?.supported])
+
   return (
     <Modal
       show={true}
@@ -192,7 +203,7 @@ export function SettingsDeviceDialog() {
     >
       <form
         onSubmit={handleSubmit}
-        className='flex max-h-[calc(100vh-2rem)] w-96 max-w-full flex-col gap-6 p-6 text-textPrimaryNeutral dark:text-textPrimaryNeutralDark'
+        className='flex max-h-[calc(100vh-2rem)] w-96 max-w-full sm:w-full flex-col gap-6 p-6 text-textPrimaryNeutral dark:text-textPrimaryNeutralDark'
       >
         <DialogTitle className='text-lg font-medium leading-7'>
           {t('TopBar.Preferred devices')}
@@ -291,19 +302,25 @@ export function SettingsDeviceDialog() {
                     <label htmlFor='headset-call-controls' className='truncate'>
                       {t('Devices.Headset call controls')}
                     </label>
-                    <span className='truncate text-xs leading-4 text-textSecondaryNeutral dark:text-textSecondaryNeutralDark'>
-                      {!headsetEnabled
-                        ? t('Devices.Headset call controls description')
-                        : headset.devices.length > 0
-                          ? t('Devices.Headset in use', {
-                              name: headset.devices
-                                .map((d) => d.name)
-                                .join(', '),
-                            })
-                          : t('Devices.No headset found')}
+                    <span
+                      ref={headsetDescriptionRef}
+                      className='truncate text-xs leading-4 text-textSecondaryNeutral dark:text-textSecondaryNeutralDark'
+                      data-tooltip-id='headset-call-controls-description'
+                      data-tooltip-content={
+                        isHeadsetDescriptionTruncated
+                          ? headsetDescription
+                          : undefined
+                      }
+                    >
+                      {headsetDescription}
                     </span>
                   </div>
                 </div>
+                <CustomThemedTooltip
+                  id='headset-call-controls-description'
+                  place='bottom'
+                  zIndex={10000}
+                />
                 <button
                   id='headset-call-controls'
                   type='button'
