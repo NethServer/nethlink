@@ -10,11 +10,7 @@ import {
 } from '@shared/types'
 import { Log } from '@shared/utils/logger'
 import { useAccount } from './useAccount'
-import {
-  sendNotification,
-  sendSystemNotification,
-  validatePhoneNumber,
-} from '@renderer/utils'
+import { sendNotification, validatePhoneNumber } from '@renderer/utils'
 import { useCallback } from 'react'
 import { IPC_EVENTS, PERMISSION } from '@shared/constants'
 import { getTimeDifference } from '@renderer/lib/dateTime'
@@ -212,12 +208,6 @@ export const usePhoneIslandEventHandler = () => {
     }
   }
 
-  const onSummaryReady = (title: string, body: string, openPath: string) => {
-    if (notificationSupport.current !== 'supported') {
-      sendSystemNotification(title, body, openPath)
-    }
-  }
-
   const updateParkings = () => {
     if (hasPermission(PERMISSION.PARKINGS)) {
       NethVoiceAPI.AstProxy.getParkings().then(onParkingsUpdate)
@@ -234,6 +224,5 @@ export const usePhoneIslandEventHandler = () => {
     callNumber,
     updateLastCalls,
     updateParkings,
-    onSummaryReady,
   }
 }

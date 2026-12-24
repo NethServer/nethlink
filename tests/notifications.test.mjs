@@ -9,6 +9,7 @@ import {
   isQuietTime,
   replayNotificationEvents,
   supportAfter,
+  supportOf,
 } from '../src/shared/notifications.ts'
 
 process.env.TZ = 'Europe/Rome'
@@ -371,6 +372,18 @@ test('the answer of the server tells whether it has the notification center', ()
       assert.equal(supportAfter(current, status), current, `${status}`)
     }
   }
+})
+
+test('the last known support is valid only for its account', () => {
+  const uid = 'pbx.invalid@mario'
+  for (const support of ['unknown', 'supported', 'unsupported']) {
+    const known = { accountUID: uid, support }
+    assert.equal(supportOf(known, uid), support)
+    assert.equal(supportOf(known, 'pbx.invalid@luigi'), 'unknown')
+    assert.equal(supportOf(known, undefined), 'unknown')
+  }
+  assert.equal(supportOf(undefined, uid), 'unknown')
+  assert.equal(supportOf(undefined, undefined), 'unknown')
 })
 
 const page = (notifications, unread_count) => ({

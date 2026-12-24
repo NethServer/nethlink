@@ -5,6 +5,11 @@ import { CommandBarController } from '@/classes/controllers/CommandBarController
 import { ScreenSharePickerController } from '@/classes/controllers/ScreenSharePickerController'
 import { ChatIslandController } from '@/classes/controllers/ChatIslandController'
 import { IPC_EVENTS } from '@shared/constants'
+import {
+  KnownNotificationSupport,
+  NotificationSupport,
+  supportOf,
+} from '@shared/notifications'
 import { Account, OnDraggingWindow, PAGES } from '@shared/types'
 import {
   BrowserWindow,
@@ -54,6 +59,8 @@ let isPhoneIslandReloadPending = false
 // Minimum interval between two server config checks triggered by PhoneIsland connection errors
 const SERVER_CONFIG_CHECK_MIN_INTERVAL = 10_000
 let lastServerConfigCheck = 0
+
+let knownNotificationSupport: KnownNotificationSupport | undefined
 
 /**
  * Reload the PhoneIsland so that it registers again with the current SIP host/port.
@@ -800,18 +807,43 @@ export function registerIpcEvents() {
     }
   })
 
-  ipcMain.on(IPC_EVENTS.EMIT_SUMMARY_READY, (_, title, body, openPath) => {
-    try {
-      NethLinkController.instance.window.emit(
-        IPC_EVENTS.EMIT_SUMMARY_READY,
-        title,
-        body,
-        openPath,
-      )
-    } catch (e) {
-      Log.error(e)
-    }
+  ipcMain.on(
+    IPC_EVENTS.UPDATE_NOTIFICATION_SUPPORT,
+    (_, accountUID: string, support: NotificationSupport) => {
+      knownNotificationSupport = { accountUID, support }
+    },
+  )
+
+  ipcMain.on(
+    IPC_EVENTS.GET_NOTIFICATION_SUPPORT,
+    (event, accountUID?: string) => {
+      event.returnValue = supportOf(knownNotificationSupport, accountUID)
+    },
+  )
+
+  ipcMain.on(IPC_EVENTS.LOGOUT, () => {
+    knownNotificationSupport = undefined
   })
+
+  ipcMain.on(
+    IPC_EVENTS.EMIT_SUMMARY_READY,
+    (event, title, options, openPath) => {
+      const account = store.store.account
+      const support = supportOf(
+        knownNotificationSupport,
+        account && getAccountUID(account),
+      )
+      if (support !== 'supported') {
+        ipcMain.emit(
+          IPC_EVENTS.SEND_NOTIFICATION,
+          event,
+          title,
+          options,
+          openPath,
+        )
+      }
+    },
+  )
 
   // the password was changed: keep the stored one in sync for the auto login
   ipcMain.on(IPC_EVENTS.UPDATE_PASSWORD, async (_, password: string) => {

@@ -46,7 +46,6 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
     onMainPresence,
     updateLastCalls,
     updateParkings,
-    onSummaryReady,
   } = usePhoneIslandEventHandler()
   const { loadNotifications, onNotification } = useNotificationCenter()
 
@@ -90,7 +89,6 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
         IPC_EVENTS.EMIT_SOCKET_AUTHORIZED,
         loadNotifications,
       )
-      window.electron.receive(IPC_EVENTS.EMIT_SUMMARY_READY, onSummaryReady)
       window.electron.receive(IPC_EVENTS.UPDATE_ACCOUNT, updateAccountData)
       window.electron.receive(
         IPC_EVENTS.RESPONSE_START_CALL_BY_URL,
@@ -118,7 +116,6 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_QUEUE_MEMBER_UPDATE)
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_NOTIFICATION)
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_SOCKET_AUTHORIZED)
-        window.electron.removeAllListeners(IPC_EVENTS.EMIT_SUMMARY_READY)
         window.electron.removeAllListeners(IPC_EVENTS.UPDATE_ACCOUNT)
         window.electron.removeAllListeners(
           IPC_EVENTS.RESPONSE_START_CALL_BY_URL,

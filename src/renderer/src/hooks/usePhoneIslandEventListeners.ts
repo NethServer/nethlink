@@ -613,7 +613,11 @@ export const usePhoneIslandEventListener = () => {
           window.electron.send(
             IPC_EVENTS.EMIT_SUMMARY_READY,
             t('Notification.call_summary_ready_title'),
-            notificationBody,
+            {
+              body: notificationBody,
+              icon: './icons/Nethlink-logo.svg',
+              silent: false,
+            },
             `/history?section=Calls&summaryLinkedid=${encodeURIComponent(linkedid)}`,
           )
         },

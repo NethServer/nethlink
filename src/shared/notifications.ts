@@ -221,6 +221,11 @@ export const availableActions = ({
 
 export type NotificationSupport = 'unknown' | 'supported' | 'unsupported'
 
+export interface KnownNotificationSupport {
+  accountUID: string
+  support: NotificationSupport
+}
+
 export interface NotificationPage {
   notifications: NotificationItem[]
   unread_count: number
@@ -240,6 +245,12 @@ export const supportAfter = (
       return current
   }
 }
+
+export const supportOf = (
+  known: KnownNotificationSupport | undefined,
+  accountUID: string | undefined,
+): NotificationSupport =>
+  known && known.accountUID === accountUID ? known.support : 'unknown'
 
 export const replayNotificationEvents = (
   page: NotificationPage,
