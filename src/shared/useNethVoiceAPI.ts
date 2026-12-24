@@ -16,6 +16,12 @@ import {
   PasswordInfo,
 } from '@shared/types'
 import { Log } from '@shared/utils/logger'
+import type {
+  NotificationCategory,
+  NotificationItem,
+  NotificationPage,
+  NotificationPreferences,
+} from './notifications'
 import { normalizeSharedGroups, serializeSharedGroups } from './phonebook'
 import { useNetwork } from './useNetwork'
 import { SpeeddialTypes } from './constants'
@@ -52,7 +58,7 @@ function getNethlinkClientInfo(): {
 export const useNethVoiceAPI = (
   loggedAccount: Account | undefined = undefined,
 ) => {
-  const { GET, POST, DELETE } = useNetwork()
+  const { GET, POST, PATCH, PUT, DELETE } = useNetwork()
   let isFirstHeartbeat = true
   let account: Account | undefined = loggedAccount || undefined
   // The API path is decided at login and follows the token it produced:
@@ -147,6 +153,33 @@ export const useNethVoiceAPI = (
         !path.includes('/password')
       )
         console.error(e)
+      throw e
+    }
+  }
+
+  async function _PATCH(path: string, data: object): Promise<any> {
+    try {
+      return await PATCH(_joinUrl(path), data, _getHeaders())
+    } catch (e) {
+      console.error(e)
+      throw e
+    }
+  }
+
+  async function _PUT(path: string, data: object): Promise<any> {
+    try {
+      return await PUT(_joinUrl(path), data, _getHeaders())
+    } catch (e) {
+      console.error(e)
+      throw e
+    }
+  }
+
+  async function _DELETE(path: string): Promise<any> {
+    try {
+      return await DELETE(_joinUrl(path), _getHeaders())
+    } catch (e) {
+      console.error(e)
       throw e
     }
   }
@@ -714,6 +747,51 @@ export const useNethVoiceAPI = (
       }),
   }
 
+  function notificationsPath(endpoint = ''): string {
+    if (currentApiBasePath === FALLBACK_API_BASE_PATH) {
+      throw Object.assign(new Error('No notifications on this PBX'), {
+        status: 404,
+      })
+    }
+    return buildApiPath(`/notifications${endpoint}`)
+  }
+
+  const Notifications = {
+    list: async ({
+      category = 'all',
+      cursor,
+      limit,
+    }: {
+      category?: NotificationCategory
+      cursor?: string
+      limit?: number
+    } = {}): Promise<NotificationPage> => {
+      const params = new URLSearchParams({
+        ...(category !== 'all' ? { category } : {}),
+        ...(cursor ? { cursor } : {}),
+        ...(limit ? { limit: `${limit}` } : {}),
+      }).toString()
+      return (await _GET(notificationsPath(params ? `?${params}` : ''))).data
+    },
+    setRead: async (id: number, read: boolean): Promise<NotificationItem> =>
+      (await _PATCH(notificationsPath(`/${id}`), { read })).data,
+    markAllRead: async (): Promise<void> => {
+      await _POST(notificationsPath('/read-all'))
+    },
+    remove: async (id: number): Promise<void> => {
+      await _DELETE(notificationsPath(`/${id}`))
+    },
+    removeAll: async (): Promise<void> => {
+      await _DELETE(notificationsPath())
+    },
+    preferences: async (): Promise<NotificationPreferences> =>
+      (await _GET(notificationsPath('/preferences'))).data,
+    savePreferences: async (
+      preferences: NotificationPreferences,
+    ): Promise<NotificationPreferences> =>
+      (await _PUT(notificationsPath('/preferences'), preferences)).data,
+  }
+
   const fetchOperators = async (): Promise<OperatorData> => {
     const endpoints: OperatorsType = await User.all_endpoints() // all devices
     const groups = await AstProxy.groups()
@@ -732,6 +810,7 @@ export const useNethVoiceAPI = (
     AstProxy,
     Authentication,
     HistoryCall,
+    Notifications,
     Phonebook,
     User,
     fetchOperators,

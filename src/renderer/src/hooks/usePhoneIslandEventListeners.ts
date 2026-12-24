@@ -3,7 +3,7 @@ import { PhoneIslandData, PhoneIslandSizes } from '@shared/types'
 import { Log } from '@shared/utils/logger'
 import { useState, useRef, useEffect } from 'react'
 import { t } from 'i18next'
-import { sendNotification, sendSystemNotification } from '@renderer/utils'
+import { sendNotification } from '@renderer/utils'
 import { useSharedState } from '@renderer/store'
 
 // Track readiness state for both WebRTC and Socket
@@ -352,6 +352,13 @@ export const usePhoneIslandEventListener = () => {
         },
       ),
 
+      ...eventHandler(
+        PHONE_ISLAND_EVENTS['phone-island-notification'],
+        (data) => {
+          window.electron.send(IPC_EVENTS.EMIT_NOTIFICATION, data)
+        },
+      ),
+
       ...eventHandler(PHONE_ISLAND_EVENTS['phone-island-recording-close']),
       ...eventHandler(PHONE_ISLAND_EVENTS['phone-island-recording-closed']),
       ...eventHandler(PHONE_ISLAND_EVENTS['phone-island-recording-delete']),
@@ -441,6 +448,7 @@ export const usePhoneIslandEventListener = () => {
         () => {
           Log.info('phone-island-socket-authorized received')
           isSocketAuthorized = true
+          window.electron.send(IPC_EVENTS.EMIT_SOCKET_AUTHORIZED)
 
           // Check if both WebRTC and Socket are ready
           checkAndTriggerPhoneIslandReady()
@@ -602,7 +610,8 @@ export const usePhoneIslandEventListener = () => {
               })
             : t('Notification.call_summary_ready_body')
 
-          sendSystemNotification(
+          window.electron.send(
+            IPC_EVENTS.EMIT_SUMMARY_READY,
             t('Notification.call_summary_ready_title'),
             notificationBody,
             `/history?section=Calls&summaryLinkedid=${encodeURIComponent(linkedid)}`,

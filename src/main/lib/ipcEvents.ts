@@ -781,6 +781,38 @@ export function registerIpcEvents() {
     }
   })
 
+  ipcMain.on(IPC_EVENTS.EMIT_NOTIFICATION, (_, notification) => {
+    try {
+      NethLinkController.instance.window.emit(
+        IPC_EVENTS.EMIT_NOTIFICATION,
+        notification,
+      )
+    } catch (e) {
+      Log.error(e)
+    }
+  })
+
+  ipcMain.on(IPC_EVENTS.EMIT_SOCKET_AUTHORIZED, (_) => {
+    try {
+      NethLinkController.instance.window.emit(IPC_EVENTS.EMIT_SOCKET_AUTHORIZED)
+    } catch (e) {
+      Log.error(e)
+    }
+  })
+
+  ipcMain.on(IPC_EVENTS.EMIT_SUMMARY_READY, (_, title, body, openPath) => {
+    try {
+      NethLinkController.instance.window.emit(
+        IPC_EVENTS.EMIT_SUMMARY_READY,
+        title,
+        body,
+        openPath,
+      )
+    } catch (e) {
+      Log.error(e)
+    }
+  })
+
   // the password was changed: keep the stored one in sync for the auto login
   ipcMain.on(IPC_EVENTS.UPDATE_PASSWORD, async (_, password: string) => {
     try {

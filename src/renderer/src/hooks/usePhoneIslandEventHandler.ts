@@ -10,7 +10,11 @@ import {
 } from '@shared/types'
 import { Log } from '@shared/utils/logger'
 import { useAccount } from './useAccount'
-import { sendNotification, validatePhoneNumber } from '@renderer/utils'
+import {
+  sendNotification,
+  sendSystemNotification,
+  validatePhoneNumber,
+} from '@renderer/utils'
 import { useCallback } from 'react'
 import { IPC_EVENTS, PERMISSION } from '@shared/constants'
 import { getTimeDifference } from '@renderer/lib/dateTime'
@@ -30,6 +34,9 @@ export const usePhoneIslandEventHandler = () => {
   const [lastCalls, setLastCalls] = useRefState(useNethlinkData('lastCalls'))
   const [missedCalls, setMissedCalls] = useRefState(
     useNethlinkData('missedCalls'),
+  )
+  const [notificationSupport] = useRefState(
+    useNethlinkData('notificationSupport'),
   )
 
   const callNumber = useCallback(
@@ -153,7 +160,10 @@ export const usePhoneIslandEventHandler = () => {
         (c) => c.direction === 'in' && c.disposition === 'NO ANSWER',
       )
 
-      newMissed.forEach((c) => {
+      const missedToNotify =
+        notificationSupport.current === 'supported' ? [] : newMissed
+
+      missedToNotify.forEach((c) => {
         const differenceBetweenTimezone = diffValueConversation(
           getTimeDifference(account.current!, false),
         )
@@ -202,6 +212,12 @@ export const usePhoneIslandEventHandler = () => {
     }
   }
 
+  const onSummaryReady = (title: string, body: string, openPath: string) => {
+    if (notificationSupport.current !== 'supported') {
+      sendSystemNotification(title, body, openPath)
+    }
+  }
+
   const updateParkings = () => {
     if (hasPermission(PERMISSION.PARKINGS)) {
       NethVoiceAPI.AstProxy.getParkings().then(onParkingsUpdate)
@@ -218,5 +234,6 @@ export const usePhoneIslandEventHandler = () => {
     callNumber,
     updateLastCalls,
     updateParkings,
+    onSummaryReady,
   }
 }

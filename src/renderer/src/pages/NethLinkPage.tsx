@@ -14,6 +14,7 @@ import { useAccount } from '@renderer/hooks/useAccount'
 import { Sidebar } from '@renderer/components/Modules/NethVoice/BaseModule/Sidebar'
 import { sendNotification } from '@renderer/utils'
 import { useChatBridge } from '@renderer/hooks/useChatBridge'
+import { useNotificationCenter } from '@renderer/hooks/useNotificationCenter'
 import { usePasswordExpirationWarning } from '@renderer/hooks/usePasswordExpirationWarning'
 
 // message of the middleware for a rejected session token
@@ -45,7 +46,9 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
     onMainPresence,
     updateLastCalls,
     updateParkings,
+    onSummaryReady,
   } = usePhoneIslandEventHandler()
+  const { loadNotifications, onNotification } = useNotificationCenter()
 
   const { NethVoiceAPI } = useLoggedNethVoiceAPI()
   const accountMeInterval = useRef<NodeJS.Timeout>()
@@ -82,6 +85,12 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
         IPC_EVENTS.EMIT_QUEUE_MEMBER_UPDATE,
         onQueueMemberUpdate,
       )
+      window.electron.receive(IPC_EVENTS.EMIT_NOTIFICATION, onNotification)
+      window.electron.receive(
+        IPC_EVENTS.EMIT_SOCKET_AUTHORIZED,
+        loadNotifications,
+      )
+      window.electron.receive(IPC_EVENTS.EMIT_SUMMARY_READY, onSummaryReady)
       window.electron.receive(IPC_EVENTS.UPDATE_ACCOUNT, updateAccountData)
       window.electron.receive(
         IPC_EVENTS.RESPONSE_START_CALL_BY_URL,
@@ -107,6 +116,9 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_PARKING_UPDATE)
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_QUEUE_UPDATE)
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_QUEUE_MEMBER_UPDATE)
+        window.electron.removeAllListeners(IPC_EVENTS.EMIT_NOTIFICATION)
+        window.electron.removeAllListeners(IPC_EVENTS.EMIT_SOCKET_AUTHORIZED)
+        window.electron.removeAllListeners(IPC_EVENTS.EMIT_SUMMARY_READY)
         window.electron.removeAllListeners(IPC_EVENTS.UPDATE_ACCOUNT)
         window.electron.removeAllListeners(
           IPC_EVENTS.RESPONSE_START_CALL_BY_URL,

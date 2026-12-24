@@ -46,6 +46,7 @@ export enum MENU_ELEMENT {
   ABOUT,
   CHAT,
   QUEUES,
+  NOTIFICATIONS,
 }
 export enum IPC_EVENTS {
   LOGIN = 'LOGIN',
@@ -91,6 +92,9 @@ export enum IPC_EVENTS {
   EMIT_QUEUE_UPDATE = 'EMIT_QUEUE_UPDATE',
   EMIT_QUEUE_MEMBER_UPDATE = 'EMIT_QUEUE_MEMBER_UPDATE',
   EMIT_PARKING_UPDATE = 'EMIT_PARKING_UPDATE',
+  EMIT_NOTIFICATION = 'EMIT_NOTIFICATION',
+  EMIT_SOCKET_AUTHORIZED = 'EMIT_SOCKET_AUTHORIZED',
+  EMIT_SUMMARY_READY = 'EMIT_SUMMARY_READY',
   TRANSFER_CALL = 'TRANSFER_CALL',
   CHANGE_DEFAULT_DEVICE = 'CHANGE_DEFAULT_DEVICE',
   START_CALL_BY_URL = 'START_CALL_BY_URL',
@@ -273,4 +277,5 @@ export enum PHONE_ISLAND_EVENTS {
   'phone-island-headset-changed' = 'phone-island-headset-changed',
   'phone-island-summary-not-ready' = 'phone-island-summary-not-ready',
   'phone-island-summary-ready' = 'phone-island-summary-ready',
+  'phone-island-notification' = 'phone-island-notification',
 }
