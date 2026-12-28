@@ -557,7 +557,7 @@
     "Hide details description": "Names and numbers are not shown.",
     "Mute in do not disturb": "Mute in do not disturb",
     "Quiet hours": "Quiet hours",
-    "Quiet hours description": "System notifications are not shown between these hours.",
+    "Quiet hours description": "Notifications do not pop up during these hours. You can still find them in the list.",
     "Start time": "Start time",
     "End time": "End time",
     "Enter a start time": "Enter a start time",
