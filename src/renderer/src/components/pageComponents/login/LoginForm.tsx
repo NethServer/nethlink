@@ -141,6 +141,10 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
     }
   }, [auth, selectedAccount])
 
+  useEffect(() => {
+    setError(undefined)
+  }, [loginStep])
+
   // Handle 2FA reset when back button is pressed from LoginPage
   useEffect(() => {
     if (!showTwoFactor && tempAccount) {
