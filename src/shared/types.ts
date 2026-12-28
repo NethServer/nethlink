@@ -445,7 +445,7 @@ export type PageType = {
   }
 }
 
-export type Size = { w: number; h: number }
+export type Size = { w: number; h: number; mode?: 'toast' }
 
 export type ScreenShareSource = {
   id: string
@@ -617,6 +617,7 @@ export type sizeInformationType = {
   left?: string
   right?: string
   bottomTranscription?: string
+  mode?: 'toast'
 }
 
 export type PhoneIslandSizes = {

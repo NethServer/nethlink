@@ -335,8 +335,16 @@ export function PhoneIslandPage() {
 
   const resize = (phoneIsalndSize: PhoneIslandSizes) => {
     if (!isOnLogout.current) {
-      const { width, height, top, bottom, left, right, bottomTranscription } =
-        phoneIsalndSize.sizes
+      const {
+        width,
+        height,
+        top,
+        bottom,
+        left,
+        right,
+        bottomTranscription,
+        mode,
+      } = phoneIsalndSize.sizes
       const w = Number(width.replace('px', ''))
       const h = Number(height.replace('px', ''))
       const r = Number((right ?? '0px').replace('px', ''))
@@ -373,6 +381,7 @@ export function PhoneIslandPage() {
       window.api.resizePhoneIsland({
         w: w + r + l,
         h: h + t + b + transcription,
+        mode,
       })
     }
   }

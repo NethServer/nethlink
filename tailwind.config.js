@@ -40,7 +40,7 @@ export default {
         // primary dark
         primaryDark: '#3b82f6', // blue-500
         primaryDarkHover: '#93c5fd', // blue-300
-        primaryRingDark: '#bfdbfe', // blue-200
+        primaryRingDark: '#93c5fd', // blue-300
 
         // text
         titleLight: '#111827', // gray-900, Text/Primary neutral
@@ -103,7 +103,7 @@ export default {
         hoverLight: 'rgb(229 231 235 / 0.7)', // gray-200/70, Surface/Button/Tertiary hover
 
         // ring
-        ringBlueDark: '#bfdbfe', // blue-200
+        ringBlueDark: '#93c5fd', // blue-300
         ringBlueLight: '#3b82f6', // blue-500
 
         // ring-offset
