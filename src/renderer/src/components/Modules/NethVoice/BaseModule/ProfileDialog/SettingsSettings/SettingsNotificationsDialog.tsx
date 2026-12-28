@@ -95,7 +95,7 @@ export function SettingsNotificationsDialog() {
     >
       <form
         onSubmit={handleSubmit}
-        className='flex max-h-[calc(100vh-2rem)] w-96 max-w-full flex-col gap-6 p-6 text-textPrimaryNeutral dark:text-textPrimaryNeutralDark'
+        className='flex max-h-[calc(100vh-2rem)] w-96 max-w-full sm:w-full flex-col gap-6 p-6 text-textPrimaryNeutral dark:text-textPrimaryNeutralDark'
       >
         <div className='flex flex-col gap-2'>
           <DialogTitle className='text-lg font-medium leading-7'>

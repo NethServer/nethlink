@@ -106,7 +106,7 @@
   "Login": {
     "Welcome": "Benvenuto",
     "User": "Utente",
-    "Host": "Host NethVoice CTI",
+    "Host": "Indirizzo web",
     "Username": "Nome utente",
     "Password": "Password",
     "Sign in": "Accedi",
@@ -115,7 +115,7 @@
     "User not autorized": "Utente non autorizzato",
     "Contact administrator for access": "Contatta l' amministratore per l' accesso",
     "Wrong username or password": "Nome utente o password errati",
-    "Wrong host or username or password": "Host o Nome utente o password errati",
+    "Wrong host or username or password": "Indirizzo web, nome utente o password errati",
     "Network connection is lost": "Connessione di rete persa",
     "Login failed": "Accesso fallito",
     "Use Another Account": "Usa un altro account",
@@ -138,13 +138,16 @@
     },
     "Continue": "Continua",
     "Add account": "Aggiungi account",
-    "Host step description": "Inserisci l'indirizzo del tuo NethVoice CTI.",
+    "Host step description": "Inserisci l'indirizzo che usi per aprire NethVoice CTI nel browser.",
     "Credentials description": "Accedi a {{host}} con nome utente e password di NethVoice CTI.",
     "Choose an account": "Scegli un account",
     "Account details": "{{extension}} - {{host}}",
     "Remove account": "Rimuovi account",
     "Remove account description": "L'account {{username}} verrà rimosso dall'elenco. Potrai accedere di nuovo con questo account in qualsiasi momento.",
-    "Remove": "Rimuovi"
+    "Remove": "Rimuovi",
+    "Host placeholder": "es. cti.azienda.it",
+    "Host unreachable title": "Impossibile raggiungere NethVoice CTI",
+    "Host unreachable description": "Controlla l'indirizzo web e la connessione, poi riprova."
   },
   "SplashScreen": {
     "Description": "Benvenuti in NethLink, la soluzione desktop per comunicazioni senza confini. Effettua e ricevi chiamate, salva i contatti nella tua rubrica e molto altro ancora.",
