@@ -268,8 +268,23 @@ export class PhoneIslandController {
     }
   }
 
+  private isCenterOnDisplay(bounds: Electron.Rectangle): boolean {
+    const centerX = bounds.x + bounds.width / 2
+    const centerY = bounds.y + bounds.height / 2
+    return screen
+      .getAllDisplays()
+      .some(
+        ({ bounds: display }) =>
+          centerX >= display.x &&
+          centerX < display.x + display.width &&
+          centerY >= display.y &&
+          centerY < display.y + display.height,
+      )
+  }
+
   private getIslandBounds(size: Size): Electron.Rectangle {
-    return this.lastVisibleBounds
+    return this.lastVisibleBounds &&
+      this.isCenterOnDisplay(this.lastVisibleBounds)
       ? this.getBoundsForSize(this.lastVisibleBounds, size)
       : this.resolveWindowsBounds(size)
   }
