@@ -34,7 +34,7 @@ export const AvailableAccountList = ({
             <DisplayedAccountLogin
               key={idx}
               account={account}
-              imageSrc={account.data?.settings.avatar}
+              imageSrc={account.data?.settings?.avatar}
               handleClick={() => handleSelectAccount(account)}
               handleDeleteClick={() => handleDeleteAccount(account)}
             />

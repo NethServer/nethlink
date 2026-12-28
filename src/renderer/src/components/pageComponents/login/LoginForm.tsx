@@ -644,7 +644,7 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
             <div className='mt-6'>
               <DisplayedAccountLogin
                 account={selectedAccount}
-                imageSrc={selectedAccount.data?.settings.avatar}
+                imageSrc={selectedAccount.data?.settings?.avatar}
               />
             </div>
           )}
