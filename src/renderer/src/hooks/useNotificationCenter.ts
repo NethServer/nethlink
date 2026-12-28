@@ -3,11 +3,11 @@ import { IPC_EVENTS } from '@shared/constants'
 import {
   appendNotificationPage,
   applyNotificationEvent,
+  createPreferencesSync,
   hasVoicemailMessage,
   NotificationCategory,
   NotificationEventTypes,
   NotificationItem,
-  NotificationPreferences,
   notificationsToRetry,
   NotificationSupport,
   replayNotificationEvents,
@@ -57,9 +57,18 @@ export const useNotificationCenter = () => {
   apiRef.current = NethVoiceAPI
   const lastRequest = useRef(0)
   const lastConfirmedRequest = useRef(0)
-  const lastPreferencesRequest = useRef(0)
   const eventsDuringRequest = useRef<NotificationEventTypes[]>()
   const eventsDuringLoadMore = useRef<NotificationEventTypes[]>()
+  const [preferencesSync] = useState(() =>
+    createPreferencesSync({
+      read: () => apiRef.current.Notifications.preferences(),
+      save: (preferences) =>
+        apiRef.current.Notifications.savePreferences(preferences),
+      apply: setNotificationPreferences,
+      onError: (e) =>
+        Log.warning('error during NethVoiceAPI.Notifications.preferences', e),
+    }),
+  )
 
   const accountUID = account ? getAccountUID(account) : undefined
   const accountUIDRef = useRef(accountUID)
@@ -151,24 +160,8 @@ export const useNotificationCenter = () => {
     }
   }
 
-  async function loadPreferences() {
-    const requestAccountUID = accountUIDRef.current
-    const request = ++lastPreferencesRequest.current
-    try {
-      const preferences = await apiRef.current.Notifications.preferences()
-      if (
-        request === lastPreferencesRequest.current &&
-        requestAccountUID === accountUIDRef.current
-      ) {
-        setNotificationPreferences(preferences)
-      }
-    } catch (e) {
-      Log.warning('error during NethVoiceAPI.Notifications.preferences', e)
-    }
-  }
-
   async function loadNotifications() {
-    if (await loadList()) await loadPreferences()
+    if (await loadList()) await preferencesSync.refresh()
   }
 
   function retryNotifications() {
@@ -177,12 +170,12 @@ export const useNotificationCenter = () => {
       support: notificationSupport.current ?? 'unknown',
       items: notificationsRef.current,
       hasFailed: !!loadErrorRef.current,
-      hasPreferences: !!preferencesRef.current,
+      hasPreferences: !!preferencesRef.current && !preferencesSync.isOutdated(),
     })
     if (missing === 'list') {
       loadNotifications()
     } else if (missing === 'preferences') {
-      loadPreferences()
+      preferencesSync.refresh()
     }
   }
 
@@ -230,19 +223,10 @@ export const useNotificationCenter = () => {
     }
   }
 
-  async function savePreferences(preferences: NotificationPreferences) {
-    const requestAccountUID = accountUIDRef.current
-    lastPreferencesRequest.current++
-    const saved =
-      await apiRef.current.Notifications.savePreferences(preferences)
-    if (requestAccountUID !== accountUIDRef.current) return
-    lastPreferencesRequest.current++
-    setNotificationPreferences(saved)
-  }
-
   function onNotification(event: NotificationEventTypes) {
     eventsDuringRequest.current?.push(event)
     eventsDuringLoadMore.current?.push(event)
+    if (event.action === 'preferences_updated') preferencesSync.onUpdated()
     if (notificationSupport.current === 'supported') {
       if (event.action === 'cleared') {
         updateNextCursor('')
@@ -429,7 +413,7 @@ export const useNotificationCenter = () => {
     resetNotifications()
     return () => {
       lastRequest.current++
-      lastPreferencesRequest.current++
+      preferencesSync.reset()
       eventsDuringRequest.current = undefined
       eventsDuringLoadMore.current = undefined
     }
@@ -476,7 +460,8 @@ export const useNotificationCenter = () => {
     hasMore: !!nextCursor,
     isLoadingMore,
     loadMore,
-    savePreferences,
+    loadPreferences: preferencesSync.load,
+    savePreferences: preferencesSync.save,
     loadError,
     actionError,
     clearActionError: () => setActionError(undefined),

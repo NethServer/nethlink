@@ -42,8 +42,14 @@ export type NotificationAction =
   | 'copy_summary'
 
 export interface NotificationEventTypes {
-  action: 'created' | 'updated' | 'removed' | 'read_all' | 'cleared'
-  notification?: NotificationItem
+  action:
+    | 'created'
+    | 'updated'
+    | 'removed'
+    | 'read_all'
+    | 'cleared'
+    | 'preferences_updated'
+  notification?: NotificationItem | null
   unread_count: number
   alert: boolean
 }
@@ -364,6 +370,82 @@ export const notificationsToRetry = ({
   if (support === 'unsupported') return undefined
   if (!items || hasFailed) return 'list'
   return hasPreferences ? undefined : 'preferences'
+}
+
+export const createPreferencesSync = ({
+  read,
+  save,
+  apply,
+  onError,
+}: {
+  read: () => Promise<NotificationPreferences>
+  save: (
+    preferences: NotificationPreferences,
+  ) => Promise<NotificationPreferences>
+  apply: (preferences: NotificationPreferences) => void
+  onError: (e: unknown) => void
+}) => {
+  let current: NotificationPreferences | undefined
+  let session = 0
+  let lastRequest = 0
+  let lastApplied = 0
+  let pendingSaves = 0
+  let updates = 0
+  let knownUpdates = 0
+
+  const isOutdated = () => knownUpdates < updates
+
+  const applyAnswer = (
+    preferences: NotificationPreferences,
+    request: number,
+    seenUpdates: number,
+  ) => {
+    current = preferences
+    lastApplied = request
+    knownUpdates = seenUpdates
+    apply(preferences)
+  }
+
+  const load = async (): Promise<NotificationPreferences> => {
+    const requestSession = session
+    const seenUpdates = updates
+    const request = ++lastRequest
+    const preferences = await read()
+    if (requestSession !== session) return preferences
+    if (request > lastApplied) applyAnswer(preferences, request, seenUpdates)
+    return current ?? preferences
+  }
+
+  const refresh = () => load().catch(onError)
+
+  return {
+    load,
+    refresh,
+    isOutdated,
+    save: async (preferences: NotificationPreferences) => {
+      const requestSession = session
+      const seenUpdates = updates
+      pendingSaves++
+      try {
+        const saved = await save(preferences)
+        if (requestSession === session) {
+          applyAnswer(saved, lastRequest, seenUpdates)
+        }
+      } finally {
+        pendingSaves--
+        if (!pendingSaves && isOutdated()) refresh()
+      }
+    },
+    onUpdated: () => {
+      updates++
+      if (!pendingSaves) refresh()
+    },
+    reset: () => {
+      session++
+      current = undefined
+      knownUpdates = updates
+    },
+  }
 }
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {

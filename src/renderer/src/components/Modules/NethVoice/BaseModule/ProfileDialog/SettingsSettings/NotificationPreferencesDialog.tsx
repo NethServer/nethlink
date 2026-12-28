@@ -11,7 +11,6 @@ import { Modal } from '@renderer/components/Modal'
 import { Button, TextInput } from '@renderer/components/Nethesis'
 import { InlineNotification } from '@renderer/components/Nethesis/InlineNotification'
 import { useAccount } from '@renderer/hooks/useAccount'
-import { useLoggedNethVoiceAPI } from '@renderer/hooks/useLoggedNethVoiceAPI'
 import { useNotificationCenterContext } from '@renderer/hooks/useNotificationCenter'
 import { getNotificationTitle } from '@renderer/lib/notifications'
 import { useNethlinkData, useSharedState } from '@renderer/store'
@@ -90,13 +89,12 @@ export function NotificationPreferencesDialog() {
   const [, setIsNotificationsDialogOpen] = useNethlinkData(
     'isNotificationsDialogOpen',
   )
-  const { savePreferences } = useNotificationCenterContext()
+  const { loadPreferences, savePreferences } = useNotificationCenterContext()
   const [account] = useSharedState('account')
   const [theme] = useSharedState('theme')
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
   const startRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLInputElement>(null)
-  const { NethVoiceAPI } = useLoggedNethVoiceAPI()
   const { updateAccountData } = useAccount()
   const [saved, setSaved] = useState<NotificationPreferences>()
   const [preferences, setPreferences] = useState<NotificationPreferences>()
@@ -120,7 +118,7 @@ export function NotificationPreferencesDialog() {
   async function load() {
     setLoadStatus('loading')
     try {
-      const current = await NethVoiceAPI.Notifications.preferences()
+      const current = await loadPreferences()
       if (!isMounted.current) return
       setSaved(current)
       setPreferences(current)

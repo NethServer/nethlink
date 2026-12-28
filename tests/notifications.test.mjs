@@ -10,6 +10,7 @@ import {
   badgeText,
   callerNumber,
   callerText,
+  createPreferencesSync,
   DEFAULT_NOTIFICATION_PREFERENCES,
   groupByDay,
   hasVoicemailMessage,
@@ -136,6 +137,32 @@ test('read all marks every notification and cleared empties the list', () => {
   assert.equal(items[0].read, false)
   assert.deepEqual(applyNotificationEvent(items, event('cleared'), 'all'), [])
   assert.equal(items.length, 2)
+})
+
+test('updated preferences change only the counter', () => {
+  const updated = {
+    action: 'preferences_updated',
+    notification: null,
+    unread_count: 4,
+    alert: false,
+  }
+  const items = frozen([item(2), item(1, { read: true })])
+  assert.equal(applyNotificationEvent(items, updated, 'all'), items)
+  const page = { notifications: items, unread_count: 1, next_cursor: 'next' }
+  assert.deepEqual(replayNotificationEvents(page, [updated]), {
+    ...page,
+    unread_count: 4,
+  })
+  assert.equal(
+    isSystemAlertDue({
+      event: { ...updated, alert: true },
+      support: 'supported',
+      settings: { preferences: DEFAULT_NOTIFICATION_PREFERENCES, dnd: false },
+      alertedIds: new Set(),
+      now: new Date('2026-12-24T12:00:00'),
+    }),
+    false,
+  )
 })
 
 test('notifications are grouped as today, yesterday and by date', () => {
@@ -714,4 +741,127 @@ test('enabled quiet hours need a start and a different end', () => {
   assert.deepEqual(errors('22:00', '22:00'), { end: 'same' })
   assert.deepEqual(errors('22:00', '22:00', false), {})
   assert.deepEqual(errors('', '', false), {})
+})
+
+const preferencesSync = () => {
+  const reads = []
+  const saves = []
+  const applied = []
+  const errors = []
+  const request = (list) =>
+    new Promise((resolve, reject) => list.push({ resolve, reject }))
+  const sync = createPreferencesSync({
+    read: () => request(reads),
+    save: () => request(saves),
+    apply: (preferences) => applied.push(preferences),
+    onError: (e) => errors.push(e),
+  })
+  return { sync, reads, saves, applied, errors }
+}
+
+const settled = () => new Promise((resolve) => setImmediate(resolve))
+
+test('preferences updated elsewhere are read once and applied', async () => {
+  const { sync, reads, applied } = preferencesSync()
+  sync.onUpdated()
+  assert.equal(sync.isOutdated(), true)
+  reads[0].resolve('new')
+  await settled()
+  assert.deepEqual(applied, ['new'])
+  assert.equal(sync.isOutdated(), false)
+  assert.equal(reads.length, 1)
+})
+
+test('preferences read for the dialog are applied and returned', async () => {
+  const { sync, reads, applied } = preferencesSync()
+  const loaded = sync.load()
+  reads[0].resolve('fresh')
+  assert.equal(await loaded, 'fresh')
+  assert.deepEqual(applied, ['fresh'])
+  const failed = sync.load()
+  reads[1].reject(new Error('offline'))
+  await assert.rejects(failed)
+  assert.deepEqual(applied, ['fresh'])
+})
+
+test('an answer older than the applied one is dropped', async () => {
+  const { sync, reads, applied } = preferencesSync()
+  const first = sync.load()
+  const second = sync.load()
+  reads[1].resolve('new')
+  assert.equal(await second, 'new')
+  reads[0].resolve('old')
+  assert.equal(await first, 'new')
+  assert.deepEqual(applied, ['new'])
+})
+
+test('an answer older than a save is dropped', async () => {
+  const { sync, reads, saves, applied } = preferencesSync()
+  const loaded = sync.load()
+  const saved = sync.save('mine')
+  saves[0].resolve('mine')
+  await saved
+  reads[0].resolve('old')
+  assert.equal(await loaded, 'mine')
+  assert.deepEqual(applied, ['mine'])
+  assert.equal(reads.length, 1)
+})
+
+test('an update during a save is read when the save ends', async () => {
+  const { sync, reads, saves, applied } = preferencesSync()
+  const saved = sync.save('mine')
+  sync.onUpdated()
+  sync.onUpdated()
+  assert.equal(reads.length, 0)
+  saves[0].resolve('mine')
+  await saved
+  assert.deepEqual(applied, ['mine'])
+  assert.equal(reads.length, 1)
+  reads[0].resolve('last')
+  await settled()
+  assert.deepEqual(applied, ['mine', 'last'])
+  assert.equal(sync.isOutdated(), false)
+  assert.equal(reads.length, 1)
+})
+
+test('an update during a failed save is read too', async () => {
+  const { sync, reads, saves, applied } = preferencesSync()
+  const saved = sync.save('mine')
+  sync.onUpdated()
+  saves[0].reject(new Error('timeout'))
+  await assert.rejects(saved)
+  reads[0].resolve('last')
+  await settled()
+  assert.deepEqual(applied, ['last'])
+})
+
+test('preferences stay outdated until they are read after the update', async () => {
+  const { sync, reads, applied, errors } = preferencesSync()
+  sync.load()
+  sync.onUpdated()
+  reads[0].resolve('old')
+  reads[1].reject(new Error('offline'))
+  await settled()
+  assert.equal(errors.length, 1)
+  assert.deepEqual(applied, ['old'])
+  assert.equal(sync.isOutdated(), true)
+  const retried = sync.load()
+  reads[2].resolve('new')
+  await retried
+  assert.deepEqual(applied, ['old', 'new'])
+  assert.equal(sync.isOutdated(), false)
+})
+
+test('answers for the previous account are dropped', async () => {
+  const { sync, reads, saves, applied } = preferencesSync()
+  const loaded = sync.load()
+  const saved = sync.save('mine')
+  sync.onUpdated()
+  sync.reset()
+  assert.equal(sync.isOutdated(), false)
+  reads[0].resolve('old')
+  saves[0].resolve('mine')
+  await Promise.all([loaded, saved])
+  assert.deepEqual(applied, [])
+  assert.equal(reads.length, 1)
 })
