@@ -19,6 +19,7 @@ import {
   notificationListState,
   notificationPath,
   notificationsToRetry,
+  quietHoursErrors,
   rememberAlertedId,
   replayNotificationEvents,
   supportAfter,
@@ -700,4 +701,17 @@ test('a voicemail message exists when the server lists its id', () => {
   assert.equal(hasVoicemailMessage(messages, 8), true)
   assert.equal(hasVoicemailMessage(messages, 9), false)
   assert.equal(hasVoicemailMessage(undefined, 7), false)
+})
+
+test('enabled quiet hours need a start and a different end', () => {
+  const errors = (start, end, enabled = true) =>
+    quietHoursErrors({ enabled, start, end })
+  assert.deepEqual(errors('22:00', '07:00'), {})
+  assert.deepEqual(errors('09:00', '18:00'), {})
+  assert.deepEqual(errors('', ''), { start: 'missing', end: 'missing' })
+  assert.deepEqual(errors('', '07:00'), { start: 'missing' })
+  assert.deepEqual(errors('22:00', ''), { end: 'missing' })
+  assert.deepEqual(errors('22:00', '22:00'), { end: 'same' })
+  assert.deepEqual(errors('22:00', '22:00', false), {})
+  assert.deepEqual(errors('', '', false), {})
 })

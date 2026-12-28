@@ -222,6 +222,7 @@ export const usePhoneIslandEventHandler = () => {
     onMainPresence,
     saveLastCalls,
     callNumber,
+    isCallsEnabled,
     updateLastCalls,
     updateParkings,
   }

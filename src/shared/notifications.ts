@@ -380,6 +380,24 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   quiet_hours: { enabled: false, start: '', end: '' },
 }
 
+export const quietHoursErrors = ({
+  enabled,
+  start,
+  end,
+}: NotificationPreferences['quiet_hours']): {
+  start?: 'missing'
+  end?: 'missing' | 'same'
+} => {
+  if (!enabled) return {}
+  if (!start || !end) {
+    return {
+      ...(!start && { start: 'missing' as const }),
+      ...(!end && { end: 'missing' as const }),
+    }
+  }
+  return start === end ? { end: 'same' } : {}
+}
+
 export interface NotificationAlertSettings {
   preferences: NotificationPreferences
   dnd: boolean

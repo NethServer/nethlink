@@ -5,6 +5,7 @@ import classNames from 'classnames'
 import {
   NotificationPreferences,
   NotificationType,
+  quietHoursErrors,
 } from '@shared/notifications'
 import { Modal } from '@renderer/components/Modal'
 import { Button, TextInput } from '@renderer/components/Nethesis'
@@ -110,9 +111,11 @@ export function NotificationPreferencesDialog() {
 
   const isCallSummaryEnabled = account?.data?.call_summary_enabled === true
   const types = isCallSummaryEnabled ? [...CALL_TYPES, ...AI_TYPES] : CALL_TYPES
-  const quietHours = preferences?.quiet_hours
-  const isStartMissing = !!quietHours?.enabled && !quietHours.start
-  const isEndMissing = !!quietHours?.enabled && !quietHours.end
+  const quietErrors = preferences
+    ? quietHoursErrors(preferences.quiet_hours)
+    : {}
+  const hasStartError = isSubmitted && !!quietErrors.start
+  const hasEndError = isSubmitted && !!quietErrors.end
 
   async function load() {
     setLoadStatus('loading')
@@ -165,8 +168,8 @@ export function NotificationPreferencesDialog() {
     if (isSaving || !preferences || !saved) return
 
     setIsSubmitted(true)
-    if (isStartMissing || isEndMissing) {
-      const invalidField = isStartMissing ? startRef : endRef
+    if (quietErrors.start || quietErrors.end) {
+      const invalidField = quietErrors.start ? startRef : endRef
       invalidField.current?.focus()
       return
     }
@@ -179,10 +182,7 @@ export function NotificationPreferencesDialog() {
         isCallSummaryEnabled &&
         isSummaryEnabled !== saved.types.summary_ready.enabled
       ) {
-        await NethVoiceAPI.User.settings({
-          call_summary_notifications: isSummaryEnabled,
-        })
-        await updateAccountData()
+        updateAccountData().catch(() => undefined)
       }
       close()
     } catch (error) {
@@ -315,10 +315,10 @@ export function NotificationPreferencesDialog() {
                       type='time'
                       label={t('Notifications.Start time') ?? undefined}
                       value={preferences.quiet_hours.start}
-                      error={isSubmitted && isStartMissing}
-                      aria-invalid={isSubmitted && isStartMissing}
+                      error={hasStartError}
+                      aria-invalid={hasStartError}
                       helper={
-                        isSubmitted && isStartMissing
+                        hasStartError
                           ? (t('Notifications.Enter a start time') ?? undefined)
                           : undefined
                       }
@@ -332,11 +332,15 @@ export function NotificationPreferencesDialog() {
                       type='time'
                       label={t('Notifications.End time') ?? undefined}
                       value={preferences.quiet_hours.end}
-                      error={isSubmitted && isEndMissing}
-                      aria-invalid={isSubmitted && isEndMissing}
+                      error={hasEndError}
+                      aria-invalid={hasEndError}
                       helper={
-                        isSubmitted && isEndMissing
-                          ? (t('Notifications.Enter an end time') ?? undefined)
+                        hasEndError
+                          ? (t(
+                              quietErrors.end === 'same'
+                                ? 'Notifications.Enter a different end time'
+                                : 'Notifications.Enter an end time',
+                            ) ?? undefined)
                           : undefined
                       }
                       onChange={(e) =>

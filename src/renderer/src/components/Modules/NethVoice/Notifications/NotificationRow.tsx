@@ -28,7 +28,6 @@ import {
 } from '@shared/notifications'
 import { Button } from '@renderer/components/Nethesis'
 import { CustomThemedTooltip } from '@renderer/components/Nethesis/CustomThemedTooltip'
-import { useAccount } from '@renderer/hooks/useAccount'
 import { useIsTruncated } from '@renderer/hooks/useIsTruncated'
 import {
   getNotificationCaller,
@@ -121,6 +120,7 @@ const TruncatedText = ({
 
 export interface NotificationRowProps {
   notification: NotificationItem
+  isCallsEnabled: boolean
   onAction: (action: NotificationAction, item: NotificationItem) => void
   onCopy: (item: NotificationItem) => Promise<boolean>
   onSetRead: (id: number, read: boolean) => void
@@ -130,6 +130,7 @@ export interface NotificationRowProps {
 
 export const NotificationRow = ({
   notification,
+  isCallsEnabled,
   onAction,
   onCopy,
   onSetRead,
@@ -138,7 +139,6 @@ export const NotificationRow = ({
 }: NotificationRowProps) => {
   const { type, data, read, created_at: createdAt } = notification
   const [queues] = useNethlinkData('queues')
-  const { isCallsEnabled } = useAccount()
   const titleId = useId()
   const callerId = useId()
   const [copyState, setCopyState] = useState<'idle' | 'pending' | 'copied'>(

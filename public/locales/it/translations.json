@@ -561,7 +561,8 @@
     "Start time": "Ora di inizio",
     "End time": "Ora di fine",
     "Enter a start time": "Inserisci un'ora di inizio",
-    "Enter an end time": "Inserisci un'ora di fine"
+    "Enter an end time": "Inserisci un'ora di fine",
+    "Enter a different end time": "Inserisci un'ora di fine diversa da quella di inizio"
   },
   "Queues": {
     "Queues": "Code",

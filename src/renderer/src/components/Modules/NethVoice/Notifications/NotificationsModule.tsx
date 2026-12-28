@@ -87,7 +87,7 @@ const NotificationsBox = ({
     deleteMessage,
     copySummary,
   } = useNotificationCenterContext()
-  const { callNumber } = usePhoneIslandEventHandler()
+  const { callNumber, isCallsEnabled } = usePhoneIslandEventHandler()
   const [isRemovingAll, setIsRemovingAll] = useState(false)
   const [messageToDelete, setMessageToDelete] = useState<NotificationItem>()
   const listRef = useRef<HTMLDivElement>(null)
@@ -190,6 +190,7 @@ const NotificationsBox = ({
                 >
                   <NotificationRow
                     notification={item}
+                    isCallsEnabled={isCallsEnabled}
                     onAction={handleAction}
                     onCopy={copySummary}
                     onSetRead={setRead}

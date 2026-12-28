@@ -561,7 +561,8 @@
     "Start time": "Start time",
     "End time": "End time",
     "Enter a start time": "Enter a start time",
-    "Enter an end time": "Enter an end time"
+    "Enter an end time": "Enter an end time",
+    "Enter a different end time": "Enter an end time different from the start time"
   },
   "Queues": {
     "Queues": "Queues",
