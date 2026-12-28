@@ -154,7 +154,9 @@ function showNotification(
   if (shownNotifications.size > MAX_SHOWN_NOTIFICATIONS) {
     shownNotifications.delete(shownNotifications.values().next().value!)
   }
-  notification.on('close', () => shownNotifications.delete(notification))
+  notification.on('close', ({ reason }) => {
+    if (reason !== 'timedOut') shownNotifications.delete(notification)
+  })
   notification.on('click', () => {
     shownNotifications.delete(notification)
     onClick()
