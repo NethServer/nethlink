@@ -40,7 +40,10 @@ export function Navbar({ onClickAccount }: NavbarProps): JSX.Element {
   const [isChangePasswordDialogOpen] = useNethlinkData(
     'isChangePasswordDialogOpen',
   )
-  const isCallSummaryEnabled = account?.data?.call_summary_enabled === true
+  const [notificationSupport] = useNethlinkData('notificationSupport')
+  const canSetNotifications =
+    account?.data?.call_summary_enabled === true ||
+    notificationSupport === 'supported'
 
   const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false)
 
@@ -77,7 +80,7 @@ export function Navbar({ onClickAccount }: NavbarProps): JSX.Element {
       {isCommandBarShortcutDialogOpen && <SettingsCommandBarShortcutDialog />}
       {isDeviceDialogOpen && <SettingsDeviceDialog />}
       {isIncomingCallsDialogOpen && <SettingsIncomingCallsDialog />}
-      {isCallSummaryEnabled && isNotificationsDialogOpen && (
+      {canSetNotifications && isNotificationsDialogOpen && (
         <SettingsNotificationsDialog />
       )}
       {isChangePasswordDialogOpen && <SettingsChangePasswordDialog />}

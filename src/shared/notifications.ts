@@ -255,16 +255,180 @@ export const supportOf = (
 export const replayNotificationEvents = (
   page: NotificationPage,
   events: NotificationEventTypes[],
+  category: NotificationCategory = 'all',
 ): NotificationPage =>
   events.reduce(
     (current, event) => ({
-      ...current,
       notifications: applyNotificationEvent(
         current.notifications,
         event,
-        'all',
+        category,
       ),
       unread_count: event.unread_count,
+      next_cursor: event.action === 'cleared' ? '' : current.next_cursor,
     }),
     page,
   )
+
+export const appendNotificationPage = (
+  items: NotificationItem[],
+  page: NotificationPage,
+  events: NotificationEventTypes[],
+  category: NotificationCategory,
+): NotificationPage => {
+  const known = new Set(items.map((item) => item.id))
+  const added = page.notifications.filter((item) => !known.has(item.id))
+  return replayNotificationEvents(
+    { ...page, notifications: [...items, ...added] },
+    events,
+    category,
+  )
+}
+
+export const withRead = (
+  items: NotificationItem[],
+  ids: number[],
+  read: boolean,
+): NotificationItem[] =>
+  items.map((item) => (ids.includes(item.id) ? { ...item, read } : item))
+
+export const numberToCall = (data: NotificationData): string =>
+  callerNumber(data).replace(/\s+/g, '')
+
+export const callerText = (data: NotificationData): string => {
+  const number = callerNumber(data)
+  const name = callerNumber({ ...data, number: data.name ?? '' })
+  return [name === number ? '' : name, number].filter(Boolean).join(' · ')
+}
+
+export const badgeText = (count: number | undefined): string =>
+  !count ? '' : count > 99 ? '99+' : `${count}`
+
+export const notificationPath = ({
+  type,
+  data,
+}: NotificationItem): string | undefined => {
+  switch (type) {
+    case 'voicemail':
+      return `/history?section=${encodeURIComponent('Voicemail inbox')}`
+    case 'summary_ready':
+    case 'transcription_ready':
+      return data.linkedid
+        ? `/history?section=Calls&summaryLinkedid=${encodeURIComponent(data.linkedid)}`
+        : '/history?section=Calls'
+    default:
+      return undefined
+  }
+}
+
+export type NotificationAlertTarget =
+  | { kind: 'call'; number: string }
+  | { kind: 'page'; path: string }
+  | { kind: 'list' }
+
+export const alertTarget = (
+  notification: NotificationItem,
+  presence: string | undefined,
+): NotificationAlertTarget => {
+  const path = notificationPath(notification)
+  if (path) {
+    return { kind: 'page', path }
+  }
+  const canCall =
+    !!presence && !['busy', 'ringing', 'offline'].includes(presence)
+  return canCall && availableActions(notification).includes('call_back')
+    ? { kind: 'call', number: numberToCall(notification.data) }
+    : { kind: 'list' }
+}
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  types: {
+    missed_call: { enabled: true, alert: true },
+    voicemail: { enabled: true, alert: true },
+    summary_ready: { enabled: true, alert: true },
+    transcription_ready: { enabled: false, alert: true },
+  },
+  missed_call_groups: true,
+  missed_call_queues: true,
+  hide_details: false,
+  mute_in_dnd: true,
+  quiet_hours: { enabled: false, start: '', end: '' },
+}
+
+export interface NotificationAlertSettings {
+  preferences: NotificationPreferences
+  dnd: boolean
+}
+
+export interface KnownNotificationAlertSettings {
+  accountUID: string
+  preferences?: NotificationPreferences
+  dnd: boolean
+}
+
+export const mergeAlertSettings = (
+  known: KnownNotificationAlertSettings | undefined,
+  update: KnownNotificationAlertSettings,
+): KnownNotificationAlertSettings => ({
+  ...update,
+  preferences:
+    update.preferences ??
+    (known?.accountUID === update.accountUID ? known.preferences : undefined),
+})
+
+export const alertSettingsOf = (
+  known: KnownNotificationAlertSettings | undefined,
+  accountUID: string | undefined,
+): NotificationAlertSettings => {
+  const current = known?.accountUID === accountUID ? known : undefined
+  return {
+    preferences: current?.preferences ?? DEFAULT_NOTIFICATION_PREFERENCES,
+    dnd: current?.dnd ?? false,
+  }
+}
+
+const LOCAL_NOTICE_TYPES: NotificationType[] = ['missed_call', 'summary_ready']
+
+export const isSystemAlertDue = ({
+  event,
+  support,
+  settings,
+  alertedIds,
+  now,
+}: {
+  event: NotificationEventTypes
+  support: NotificationSupport
+  settings: NotificationAlertSettings
+  alertedIds: ReadonlySet<number>
+  now: Date
+}): boolean => {
+  const { action, alert, notification } = event
+  if (
+    action !== 'created' ||
+    !notification ||
+    alertedIds.has(notification.id) ||
+    support === 'unsupported' ||
+    (support === 'unknown' && LOCAL_NOTICE_TYPES.includes(notification.type))
+  ) {
+    return false
+  }
+  return alertKind({ alert, pageFocused: false, now, ...settings }) === 'system'
+}
+
+export const rememberAlertedId = (
+  alertedIds: Set<number>,
+  id: number,
+  limit = 500,
+) => {
+  alertedIds.add(id)
+  if (alertedIds.size > limit) {
+    alertedIds.delete(alertedIds.values().next().value!)
+  }
+}
+
+export interface NotificationAlertTexts {
+  accountUID?: string
+  title: string
+  body: string
+  hiddenBody: string
+}

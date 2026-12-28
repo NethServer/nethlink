@@ -6,8 +6,17 @@ import { ScreenSharePickerController } from '@/classes/controllers/ScreenSharePi
 import { ChatIslandController } from '@/classes/controllers/ChatIslandController'
 import { IPC_EVENTS } from '@shared/constants'
 import {
+  alertSettingsOf,
+  alertTarget,
+  isSystemAlertDue,
+  KnownNotificationAlertSettings,
   KnownNotificationSupport,
+  mergeAlertSettings,
+  NotificationAlertTexts,
+  NotificationEventTypes,
+  NotificationItem,
   NotificationSupport,
+  rememberAlertedId,
   supportOf,
 } from '@shared/notifications'
 import { Account, OnDraggingWindow, PAGES } from '@shared/types'
@@ -21,12 +30,14 @@ import {
   globalShortcut,
   clipboard,
   Notification,
+  NotificationConstructorOptions,
 } from 'electron'
 import { Log } from '@shared/utils/logger'
 import { NethLinkController } from '@/classes/controllers/NethLinkController'
 import { AppController } from '@/classes/controllers/AppController'
 import { TrayController } from '@/classes/controllers/TrayController'
 import { store } from './mainStore'
+import { updateUnreadBadge } from './unreadBadge'
 import { debouncer, getAccountUID, getPageFromQuery } from '@shared/utils/utils'
 import { NetworkController } from '@/classes/controllers/NetworkController'
 import { useLogin } from '@shared/useLogin'
@@ -61,6 +72,8 @@ const SERVER_CONFIG_CHECK_MIN_INTERVAL = 10_000
 let lastServerConfigCheck = 0
 
 let knownNotificationSupport: KnownNotificationSupport | undefined
+let knownNotificationAlertSettings: KnownNotificationAlertSettings | undefined
+const alertedNotificationIds = new Set<number>()
 
 /**
  * Reload the PhoneIsland so that it registers again with the current SIP host/port.
@@ -123,6 +136,95 @@ const NOTIFICATION_CLICK_EVENTS: string[] = [IPC_EVENTS.OPEN_CHANGE_PASSWORD]
 
 function buildHostUrl(host: string, path: string): string {
   return new URL(path, `https://${host}`).toString()
+}
+
+function showNotification(
+  title: string,
+  options: NotificationConstructorOptions,
+  onClick: () => void,
+) {
+  const notification = new Notification({
+    title,
+    ...options,
+  })
+
+  // keep a reference until it is dismissed: a collected notification
+  // loses its click handler
+  shownNotifications.add(notification)
+  if (shownNotifications.size > MAX_SHOWN_NOTIFICATIONS) {
+    shownNotifications.delete(shownNotifications.values().next().value!)
+  }
+  notification.on('close', () => shownNotifications.delete(notification))
+  notification.on('click', () => {
+    shownNotifications.delete(notification)
+    onClick()
+  })
+
+  notification.show()
+}
+
+function openAlertedNotification(
+  notification: NotificationItem,
+  accountUID: string,
+) {
+  const account = store.store.account
+  if (!account || getAccountUID(account) !== accountUID) {
+    return
+  }
+  try {
+    const nethLink = NethLinkController.instance
+    const target = alertTarget(notification, account.data?.mainPresence)
+    if (target.kind === 'page') {
+      shell.openExternal(buildHostUrl(account.host, target.path))
+      nethLink.window.emit(IPC_EVENTS.READ_NOTIFICATION, notification.id)
+    } else if (target.kind === 'call') {
+      PhoneIslandController.instance.call(target.number)
+      nethLink.window.emit(IPC_EVENTS.READ_NOTIFICATION, notification.id)
+    } else {
+      nethLink.show()
+      nethLink.window.emit(IPC_EVENTS.OPEN_NOTIFICATIONS)
+    }
+  } catch (e) {
+    Log.error(e)
+  }
+}
+
+function alertNotification(
+  event: NotificationEventTypes,
+  texts?: NotificationAlertTexts,
+) {
+  const account = store.store.account
+  if (!account || !event.notification || !texts) {
+    return
+  }
+  const accountUID = getAccountUID(account)
+  if (texts.accountUID !== accountUID) {
+    return
+  }
+  const settings = alertSettingsOf(knownNotificationAlertSettings, accountUID)
+  if (
+    !isSystemAlertDue({
+      event,
+      support: supportOf(knownNotificationSupport, accountUID),
+      settings,
+      alertedIds: alertedNotificationIds,
+      now: new Date(),
+    })
+  ) {
+    return
+  }
+
+  const { notification } = event
+  rememberAlertedId(alertedNotificationIds, notification.id)
+  showNotification(
+    texts.title,
+    {
+      body: settings.preferences.hide_details ? texts.hiddenBody : texts.body,
+      icon: './icons/Nethlink-logo.svg',
+      silent: false,
+    },
+    () => openAlertedNotification(notification, accountUID),
+  )
 }
 
 // Keep exactly one Command Bar shortcut active at a time.
@@ -357,20 +459,7 @@ export function registerIpcEvents() {
   ipcMain.on(
     IPC_EVENTS.SEND_NOTIFICATION,
     async (_, title, options, openPath, clickEvent) => {
-      const notification = new Notification({
-        title,
-        ...options,
-      })
-
-      // keep a reference until it is dismissed: a collected notification
-      // loses its click handler
-      shownNotifications.add(notification)
-      if (shownNotifications.size > MAX_SHOWN_NOTIFICATIONS) {
-        shownNotifications.delete(shownNotifications.values().next().value!)
-      }
-      notification.on('close', () => shownNotifications.delete(notification))
-      notification.on('click', () => {
-        shownNotifications.delete(notification)
+      showNotification(title, options, () => {
         const account = store.store.account
         if (
           clickEvent &&
@@ -383,8 +472,6 @@ export function registerIpcEvents() {
           shell.openExternal(buildHostUrl(account.host, openPath))
         }
       })
-
-      notification.show()
     },
   )
 
@@ -788,16 +875,41 @@ export function registerIpcEvents() {
     }
   })
 
-  ipcMain.on(IPC_EVENTS.EMIT_NOTIFICATION, (_, notification) => {
-    try {
-      NethLinkController.instance.window.emit(
-        IPC_EVENTS.EMIT_NOTIFICATION,
-        notification,
+  ipcMain.on(
+    IPC_EVENTS.EMIT_NOTIFICATION,
+    (_, event: NotificationEventTypes, texts?: NotificationAlertTexts) => {
+      try {
+        alertNotification(event, texts)
+      } catch (e) {
+        Log.error(e)
+      }
+      try {
+        NethLinkController.instance.window.emit(
+          IPC_EVENTS.EMIT_NOTIFICATION,
+          event,
+        )
+      } catch (e) {
+        Log.error(e)
+      }
+    },
+  )
+
+  ipcMain.on(
+    IPC_EVENTS.UPDATE_NOTIFICATION_ALERT_SETTINGS,
+    (_, settings: KnownNotificationAlertSettings) => {
+      knownNotificationAlertSettings = mergeAlertSettings(
+        knownNotificationAlertSettings,
+        settings,
       )
-    } catch (e) {
-      Log.error(e)
-    }
-  })
+    },
+  )
+
+  ipcMain.on(
+    IPC_EVENTS.UPDATE_UNREAD_NOTIFICATIONS,
+    (_, count: number, description: string) => {
+      if (isUserLoggedIn()) updateUnreadBadge(count, description)
+    },
+  )
 
   ipcMain.on(IPC_EVENTS.EMIT_SOCKET_AUTHORIZED, (_) => {
     try {
@@ -823,6 +935,9 @@ export function registerIpcEvents() {
 
   ipcMain.on(IPC_EVENTS.LOGOUT, () => {
     knownNotificationSupport = undefined
+    knownNotificationAlertSettings = undefined
+    alertedNotificationIds.clear()
+    updateUnreadBadge(0)
   })
 
   ipcMain.on(

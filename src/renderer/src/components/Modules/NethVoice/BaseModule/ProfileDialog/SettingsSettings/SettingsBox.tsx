@@ -33,7 +33,10 @@ export function SettingsBox({ onClose }: { onClose?: () => void }) {
   const [, setIsChangePasswordDialogOpen] = useNethlinkData(
     'isChangePasswordDialogOpen',
   )
-  const isCallSummaryEnabled = account?.data?.call_summary_enabled === true
+  const [notificationSupport] = useNethlinkData('notificationSupport')
+  const canSetNotifications =
+    account?.data?.call_summary_enabled === true ||
+    notificationSupport === 'supported'
   const { NethVoiceAPI } = useLoggedNethVoiceAPI()
   // the password can be changed only with an account provider of NS8
   const accountKey = `${account?.username}@${account?.host}`
@@ -98,7 +101,7 @@ export function SettingsBox({ onClose }: { onClose?: () => void }) {
           if (onClose) onClose()
         }}
       />
-      {isCallSummaryEnabled && (
+      {canSetNotifications && (
         <OptionElement
           isSelected={false}
           selectable={false}

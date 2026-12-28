@@ -1,9 +1,11 @@
 import { IPC_EVENTS, PHONE_ISLAND_EVENTS } from '@shared/constants'
 import { PhoneIslandData, PhoneIslandSizes } from '@shared/types'
 import { Log } from '@shared/utils/logger'
+import { getAccountUID } from '@shared/utils/utils'
 import { useState, useRef, useEffect } from 'react'
 import { t } from 'i18next'
 import { sendNotification } from '@renderer/utils'
+import { getNotificationAlertTexts } from '@renderer/lib/notifications'
 import { useSharedState } from '@renderer/store'
 
 // Track readiness state for both WebRTC and Socket
@@ -355,7 +357,15 @@ export const usePhoneIslandEventListener = () => {
       ...eventHandler(
         PHONE_ISLAND_EVENTS['phone-island-notification'],
         (data) => {
-          window.electron.send(IPC_EVENTS.EMIT_NOTIFICATION, data)
+          window.electron.send(
+            IPC_EVENTS.EMIT_NOTIFICATION,
+            data,
+            data.notification && {
+              ...getNotificationAlertTexts(data.notification),
+              accountUID:
+                accountRef.current && getAccountUID(accountRef.current),
+            },
+          )
         },
       ),
 

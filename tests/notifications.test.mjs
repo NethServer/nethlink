@@ -2,14 +2,25 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   alertKind,
+  alertSettingsOf,
+  alertTarget,
+  appendNotificationPage,
   applyNotificationEvent,
   availableActions,
+  badgeText,
   callerNumber,
+  callerText,
+  DEFAULT_NOTIFICATION_PREFERENCES,
   groupByDay,
   isQuietTime,
+  isSystemAlertDue,
+  mergeAlertSettings,
+  notificationPath,
+  rememberAlertedId,
   replayNotificationEvents,
   supportAfter,
   supportOf,
+  withRead,
 } from '../src/shared/notifications.ts'
 
 process.env.TZ = 'Europe/Rome'
@@ -420,4 +431,223 @@ test('an event already in the answer is not added twice', () => {
   const result = replayNotificationEvents(page([item(2), item(1)], 2), events)
   assert.deepEqual(ids(result.notifications), [2, 1])
   assert.equal(result.unread_count, 0)
+})
+
+test('events received during the request follow the chosen category', () => {
+  const events = [
+    { ...event('created', item(3, { type: 'voicemail' })), unread_count: 3 },
+    { ...event('created', item(4)), unread_count: 4 },
+  ]
+  const result = replayNotificationEvents(page([item(2)], 2), events, 'calls')
+  assert.deepEqual(ids(result.notifications), [4, 2])
+  assert.equal(result.unread_count, 4)
+})
+
+test('the next page goes under the loaded one, without doubles', () => {
+  const loaded = frozen([item(5), item(4, { read: true })])
+  const next = { ...page([item(4), item(3), item(2)], 9), next_cursor: 'more' }
+  const result = appendNotificationPage(loaded, next, [], 'all')
+  assert.deepEqual(ids(result.notifications), [5, 4, 3, 2])
+  assert.equal(result.notifications[1].read, true)
+  assert.equal(result.unread_count, 9)
+  assert.equal(result.next_cursor, 'more')
+})
+
+test('events received while loading the next page are kept', () => {
+  const events = [
+    { ...event('removed', item(3)), unread_count: 8 },
+    { ...event('updated', item(2, { read: true })), unread_count: 7 },
+  ]
+  const result = appendNotificationPage(
+    frozen([item(5)]),
+    page([item(3), item(2)], 9),
+    events,
+    'all',
+  )
+  assert.deepEqual(
+    result.notifications.map((i) => [i.id, i.read]),
+    [
+      [5, false],
+      [2, true],
+    ],
+  )
+  assert.equal(result.unread_count, 7)
+})
+
+test('a next page asked before everything was removed stays empty', () => {
+  const events = [{ ...event('cleared'), unread_count: 0 }]
+  const result = appendNotificationPage([], page([item(1)], 1), events, 'all')
+  assert.deepEqual(result.notifications, [])
+  assert.equal(result.next_cursor, '')
+})
+
+test('the read state changes only for the given notifications', () => {
+  const items = frozen([item(3), item(2, { read: true }), item(1)])
+  assert.deepEqual(
+    withRead(items, [3], true).map((i) => i.read),
+    [true, true, false],
+  )
+  assert.deepEqual(
+    withRead(items, [2, 9], false).map((i) => i.read),
+    [false, false, false],
+  )
+})
+
+test('the caller is the name and the number, without repeating them', () => {
+  const caller = (number, name) => callerText({ number, name })
+  assert.equal(caller('0000000001', 'Anna Prova'), 'Anna Prova · 0000000001')
+  assert.equal(caller('0000000001', ''), '0000000001')
+  assert.equal(caller('0000000001', '0000000001'), '0000000001')
+  assert.equal(caller('', 'Anna Prova'), 'Anna Prova')
+  assert.equal(caller('anonymous', 'Anonymous'), '')
+  assert.equal(caller('', ''), '')
+})
+
+test('the counter is hidden at zero and stops at 99+', () => {
+  assert.equal(badgeText(undefined), '')
+  assert.equal(badgeText(0), '')
+  assert.equal(badgeText(7), '7')
+  assert.equal(badgeText(99), '99')
+  assert.equal(badgeText(100), '99+')
+})
+
+test('summaries, transcriptions and voicemails have a page of the CTI', () => {
+  const summary = item(1, {
+    type: 'summary_ready',
+    data: { number: '1', name: '', linkedid: '17 6.1&a' },
+  })
+  const path = '/history?section=Calls&summaryLinkedid=17%206.1%26a'
+  assert.equal(notificationPath(summary), path)
+  assert.equal(
+    notificationPath({ ...summary, type: 'transcription_ready' }),
+    path,
+  )
+  assert.equal(
+    notificationPath({ ...summary, data: { number: '1', name: '' } }),
+    '/history?section=Calls',
+  )
+  assert.equal(
+    notificationPath(item(1, { type: 'voicemail' })),
+    '/history?section=Voicemail%20inbox',
+  )
+  assert.equal(notificationPath(item(1)), undefined)
+  assert.equal(notificationPath(item(1, { type: 'fax' })), undefined)
+})
+
+test('a click on the alert does the main action, or opens the list', () => {
+  const target = (over) => alertTarget(item(1, over), 'online')
+  const missedFrom = (number) => target({ data: { number, name: '' } })
+  assert.deepEqual(missedFrom('0000000001'), {
+    kind: 'call',
+    number: '0000000001',
+  })
+  assert.deepEqual(missedFrom('+39 000 1'), { kind: 'call', number: '+390001' })
+  assert.deepEqual(missedFrom('anonymous'), { kind: 'list' })
+  assert.deepEqual(target({ type: 'voicemail' }), {
+    kind: 'page',
+    path: '/history?section=Voicemail%20inbox',
+  })
+  assert.deepEqual(target({ type: 'fax' }), { kind: 'list' })
+})
+
+test('while the user cannot call the alert of a missed call opens the list', () => {
+  for (const presence of ['busy', 'ringing', 'offline', undefined]) {
+    assert.deepEqual(alertTarget(item(1), presence), { kind: 'list' })
+  }
+  assert.equal(alertTarget(item(1), 'dnd').kind, 'call')
+  assert.equal(alertTarget(item(1, { type: 'voicemail' }), 'busy').kind, 'page')
+})
+
+test('the default preferences alert for everything but transcriptions', () => {
+  assert.deepEqual(DEFAULT_NOTIFICATION_PREFERENCES, {
+    types: {
+      missed_call: { enabled: true, alert: true },
+      voicemail: { enabled: true, alert: true },
+      summary_ready: { enabled: true, alert: true },
+      transcription_ready: { enabled: false, alert: true },
+    },
+    missed_call_groups: true,
+    missed_call_queues: true,
+    hide_details: false,
+    mute_in_dnd: true,
+    quiet_hours: { enabled: false, start: '', end: '' },
+  })
+})
+
+test('the alert settings of another account are ignored', () => {
+  const preferences = {
+    ...DEFAULT_NOTIFICATION_PREFERENCES,
+    hide_details: true,
+  }
+  const known = { accountUID: 'a', preferences, dnd: true }
+  assert.deepEqual(alertSettingsOf(known, 'a'), { preferences, dnd: true })
+  const defaults = { preferences: DEFAULT_NOTIFICATION_PREFERENCES, dnd: false }
+  assert.deepEqual(alertSettingsOf(known, 'b'), defaults)
+  assert.deepEqual(alertSettingsOf(undefined, 'a'), defaults)
+  assert.deepEqual(alertSettingsOf(known, undefined), defaults)
+  assert.deepEqual(alertSettingsOf({ accountUID: 'a', dnd: true }, 'a'), {
+    preferences: DEFAULT_NOTIFICATION_PREFERENCES,
+    dnd: true,
+  })
+})
+
+test('a window that loads again does not forget the preferences', () => {
+  const preferences = {
+    ...DEFAULT_NOTIFICATION_PREFERENCES,
+    hide_details: true,
+  }
+  const known = { accountUID: 'a', preferences, dnd: true }
+  assert.deepEqual(mergeAlertSettings(known, { accountUID: 'a', dnd: false }), {
+    accountUID: 'a',
+    preferences,
+    dnd: false,
+  })
+  assert.deepEqual(mergeAlertSettings(known, { accountUID: 'b', dnd: false }), {
+    accountUID: 'b',
+    preferences: undefined,
+    dnd: false,
+  })
+})
+
+test('a system alert is due once, for a created notification', () => {
+  const now = new Date('2026-12-24T10:00:00')
+  const settings = { preferences: DEFAULT_NOTIFICATION_PREFERENCES, dnd: false }
+  const created = { ...event('created', item(1)), alert: true }
+  const due = (over = {}, input = {}) =>
+    isSystemAlertDue({
+      event: { ...created, ...over },
+      support: 'supported',
+      settings,
+      alertedIds: new Set(),
+      now,
+      ...input,
+    })
+  assert.equal(due(), true)
+  assert.equal(due({ alert: false }), false)
+  assert.equal(due({ action: 'updated' }), false)
+  assert.equal(due({ notification: undefined }), false)
+  assert.equal(due({}, { alertedIds: new Set([1]) }), false)
+  assert.equal(due({}, { settings: { ...settings, dnd: true } }), false)
+  assert.equal(due({}, { support: 'unsupported' }), false)
+})
+
+test('before the first answer only the types without a local notice alert', () => {
+  const due = (type) =>
+    isSystemAlertDue({
+      event: { ...event('created', item(1, { type })), alert: true },
+      support: 'unknown',
+      settings: { preferences: DEFAULT_NOTIFICATION_PREFERENCES, dnd: false },
+      alertedIds: new Set(),
+      now: new Date('2026-12-24T10:00:00'),
+    })
+  assert.equal(due('missed_call'), false)
+  assert.equal(due('summary_ready'), false)
+  assert.equal(due('voicemail'), true)
+  assert.equal(due('transcription_ready'), true)
+})
+
+test('only the last alerted notifications are remembered', () => {
+  const alerted = new Set()
+  for (const id of [1, 2, 3, 3, 4]) rememberAlertedId(alerted, id, 3)
+  assert.deepEqual([...alerted], [2, 3, 4])
 })

@@ -18,6 +18,7 @@ import {
 import { Log } from '@shared/utils/logger'
 import type {
   NotificationCategory,
+  NotificationData,
   NotificationItem,
   NotificationPage,
   NotificationPreferences,
@@ -792,6 +793,31 @@ export const useNethVoiceAPI = (
       (await _PUT(notificationsPath('/preferences'), preferences)).data,
   }
 
+  const Summary = {
+    get: async ({
+      uniqueid,
+      linkedid,
+      transcript_id,
+    }: Pick<
+      NotificationData,
+      'uniqueid' | 'linkedid' | 'transcript_id'
+    >): Promise<{ summary: string }> => {
+      const params = new URLSearchParams({
+        ...(linkedid ? { linkedid } : {}),
+        ...(transcript_id ? { id: `${transcript_id}` } : {}),
+      }).toString()
+      const path = `/summary/${encodeURIComponent(uniqueid || linkedid || '')}`
+      return (await _GET(buildApiPath(params ? `${path}?${params}` : path)))
+        .data
+    },
+  }
+
+  const Voicemail = {
+    remove: async (id: number): Promise<void> => {
+      await _POST(buildApiPath('/voicemail/delete'), { id: `${id}` })
+    },
+  }
+
   const fetchOperators = async (): Promise<OperatorData> => {
     const endpoints: OperatorsType = await User.all_endpoints() // all devices
     const groups = await AstProxy.groups()
@@ -812,7 +838,9 @@ export const useNethVoiceAPI = (
     HistoryCall,
     Notifications,
     Phonebook,
+    Summary,
     User,
+    Voicemail,
     fetchOperators,
   }
 

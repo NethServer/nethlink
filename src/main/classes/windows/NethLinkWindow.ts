@@ -7,6 +7,7 @@ import { Log } from '@shared/utils/logger'
 import { debouncer, delay } from '@shared/utils/utils'
 import { AccountController } from '../controllers'
 import { syncDockWithWindows } from '@/lib/dock'
+import { showUnreadOverlay } from '@/lib/unreadBadge'
 
 export class NethLinkWindow extends BaseWindow {
   static instance: NethLinkWindow
@@ -174,6 +175,7 @@ export class NethLinkWindow extends BaseWindow {
   async toggleVisibility() {
     // in the Dock and in Cmd+Tab while the window is open
     syncDockWithWindows()
+    showUnreadOverlay()
     debouncer('nethlinkToggleVisibility', async () => {
       await delay(250)
       TrayController.instance.updateTray({

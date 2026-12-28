@@ -7,6 +7,7 @@ import { FavouritesModule } from './NethVoice/Speeddials/Favourites/FavouritesMo
 import { ParkingModule } from './NethVoice/Parking/ParkingModule'
 import { ChatModule } from './NethVoice/Chat/ChatModule'
 import { QueuesModule } from './NethVoice/Queues/QueuesModule'
+import { NotificationsModule } from './NethVoice/Notifications/NotificationsModule'
 import { PhoneBookSearchModule } from './NethVoice/SearchResults/PhoneBookSearchModule'
 import { usePhonebookSearchModule } from './NethVoice/SearchResults/hook/usePhoneBookSearchModule'
 
@@ -47,6 +48,8 @@ export const NethLinkModules = () => {
         return <ChatModule />
       case MENU_ELEMENT.QUEUES:
         return <QueuesModule />
+      case MENU_ELEMENT.NOTIFICATIONS:
+        return <NotificationsModule />
       default:
         ;<>modules</>
     }
