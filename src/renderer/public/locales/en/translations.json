@@ -542,6 +542,7 @@
     "Cannot remove notification": "Cannot remove notification",
     "Cannot remove all notifications": "Cannot remove all notifications",
     "Cannot delete message": "Cannot delete message",
+    "The message no longer exists": "The message no longer exists.",
     "Cannot copy summary": "Cannot copy summary",
     "Cannot retrieve notification preferences": "Cannot retrieve notification preferences",
     "Cannot save notification preferences": "Cannot save notification preferences",

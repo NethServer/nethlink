@@ -173,12 +173,9 @@ function openAlertedNotification(
   }
   try {
     const nethLink = NethLinkController.instance
-    const target = alertTarget(notification, account.data?.mainPresence)
+    const target = alertTarget(notification)
     if (target.kind === 'page') {
       shell.openExternal(buildHostUrl(account.host, target.path))
-      nethLink.window.emit(IPC_EVENTS.READ_NOTIFICATION, notification.id)
-    } else if (target.kind === 'call') {
-      PhoneIslandController.instance.call(target.number)
       nethLink.window.emit(IPC_EVENTS.READ_NOTIFICATION, notification.id)
     } else {
       nethLink.show()

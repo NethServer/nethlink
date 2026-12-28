@@ -3,9 +3,12 @@ import { IPC_EVENTS } from '@shared/constants'
 import {
   appendNotificationPage,
   applyNotificationEvent,
+  hasVoicemailMessage,
   NotificationCategory,
   NotificationEventTypes,
   NotificationItem,
+  NotificationPreferences,
+  notificationsToRetry,
   NotificationSupport,
   replayNotificationEvents,
   supportAfter,
@@ -21,6 +24,7 @@ import { useRefState } from './useRefState'
 export interface NotificationError {
   title: string
   isNetworkError: boolean
+  description?: string
 }
 
 export const useNotificationCenter = () => {
@@ -46,6 +50,7 @@ export const useNotificationCenter = () => {
   const nextCursorRef = useRef(nextCursor)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [loadError, setLoadError] = useState<NotificationError>()
+  const loadErrorRef = useRef(loadError)
   const [actionError, setActionError] = useState<NotificationError>()
   const { NethVoiceAPI } = useLoggedNethVoiceAPI()
   const apiRef = useRef(NethVoiceAPI)
@@ -73,9 +78,14 @@ export const useNotificationCenter = () => {
     setNextCursor(cursor)
   }
 
+  function updateLoadError(error: NotificationError | undefined) {
+    loadErrorRef.current = error
+    setLoadError(error)
+  }
+
   function resetPaging() {
     updateNextCursor('')
-    setLoadError(undefined)
+    updateLoadError(undefined)
     setIsLoadingMore(false)
     eventsDuringLoadMore.current = undefined
   }
@@ -98,7 +108,10 @@ export const useNotificationCenter = () => {
     const isOutdated = () => request !== lastRequest.current
     const events: NotificationEventTypes[] = []
     eventsDuringRequest.current = events
-    setLoadError(undefined)
+    if (loadErrorRef.current && !notificationsRef.current?.length) {
+      setNotifications(undefined)
+    }
+    updateLoadError(undefined)
 
     try {
       const answer = await apiRef.current.Notifications.list({
@@ -125,8 +138,8 @@ export const useNotificationCenter = () => {
           supportAfter(notificationSupport.current ?? 'unknown', e?.status),
         )
       }
-      if (!isOutdated() && !notificationsRef.current) {
-        setLoadError(
+      if (!isOutdated() && notificationSupport.current !== 'unsupported') {
+        updateLoadError(
           errorOf(t('Notifications.Cannot retrieve notifications'), e),
         )
       }
@@ -159,15 +172,16 @@ export const useNotificationCenter = () => {
   }
 
   function retryNotifications() {
-    if (
-      notificationSupport.current !== 'supported' ||
-      eventsDuringRequest.current
-    ) {
-      return
-    }
-    if (!notificationsRef.current) {
+    if (eventsDuringRequest.current) return
+    const missing = notificationsToRetry({
+      support: notificationSupport.current ?? 'unknown',
+      items: notificationsRef.current,
+      hasFailed: !!loadErrorRef.current,
+      hasPreferences: !!preferencesRef.current,
+    })
+    if (missing === 'list') {
       loadNotifications()
-    } else if (!preferencesRef.current) {
+    } else if (missing === 'preferences') {
       loadPreferences()
     }
   }
@@ -184,7 +198,6 @@ export const useNotificationCenter = () => {
     const events: NotificationEventTypes[] = []
     eventsDuringLoadMore.current = events
     setIsLoadingMore(true)
-    setLoadError(undefined)
 
     try {
       const answer = await apiRef.current.Notifications.list({
@@ -206,7 +219,7 @@ export const useNotificationCenter = () => {
       if (request === lastRequest.current) {
         const showError = notificationsRef.current?.length
           ? setActionError
-          : setLoadError
+          : updateLoadError
         showError(errorOf(t('Notifications.Cannot retrieve notifications'), e))
       }
     } finally {
@@ -217,19 +230,24 @@ export const useNotificationCenter = () => {
     }
   }
 
-  function retry() {
-    if (notificationsRef.current) {
-      loadMore()
-    } else {
-      loadNotifications()
-    }
+  async function savePreferences(preferences: NotificationPreferences) {
+    const requestAccountUID = accountUIDRef.current
+    lastPreferencesRequest.current++
+    const saved =
+      await apiRef.current.Notifications.savePreferences(preferences)
+    if (requestAccountUID !== accountUIDRef.current) return
+    lastPreferencesRequest.current++
+    setNotificationPreferences(saved)
   }
 
   function onNotification(event: NotificationEventTypes) {
     eventsDuringRequest.current?.push(event)
     eventsDuringLoadMore.current?.push(event)
     if (notificationSupport.current === 'supported') {
-      if (event.action === 'cleared') updateNextCursor('')
+      if (event.action === 'cleared') {
+        updateNextCursor('')
+        updateLoadError(undefined)
+      }
       setNotifications(
         (p) => p && applyNotificationEvent(p, event, categoryRef.current),
       )
@@ -353,6 +371,7 @@ export const useNotificationCenter = () => {
     })
     if (isDone) {
       updateNextCursor('')
+      updateLoadError(undefined)
       setNotifications((p) => p?.filter((item) => !ids.has(item.id)))
     }
   }
@@ -360,12 +379,27 @@ export const useNotificationCenter = () => {
   async function deleteMessage(notification: NotificationItem) {
     const voicemailId = notification.data.voicemail_id
     if (!voicemailId) return
-    const isDeleted = await runAction({
-      call: () => apiRef.current.Voicemail.remove(voicemailId),
-      errorTitle: t('Notifications.Cannot delete message'),
-      onGone: () => undefined,
+    const errorTitle = t('Notifications.Cannot delete message')
+    let isMissing = false
+    const isDone = await runAction({
+      call: async () => {
+        const messages = await apiRef.current.Voicemail.list()
+        isMissing = !hasVoicemailMessage(messages, voicemailId)
+        if (!isMissing) await apiRef.current.Voicemail.remove(voicemailId)
+      },
+      errorTitle,
     })
-    if (isDeleted) await remove(notification)
+    if (!isDone) return
+    if (isMissing) {
+      setActionError({
+        title: errorTitle,
+        description:
+          t('Notifications.The message no longer exists') ?? undefined,
+        isNetworkError: false,
+      })
+      return
+    }
+    await remove(notification)
   }
 
   async function copySummary(notification: NotificationItem) {
@@ -442,7 +476,7 @@ export const useNotificationCenter = () => {
     hasMore: !!nextCursor,
     isLoadingMore,
     loadMore,
-    retry,
+    savePreferences,
     loadError,
     actionError,
     clearActionError: () => setActionError(undefined),

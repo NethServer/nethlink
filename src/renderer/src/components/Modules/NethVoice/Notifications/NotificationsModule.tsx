@@ -11,12 +11,12 @@ import i18next, { t } from 'i18next'
 import { format } from 'date-fns'
 import { enGB, it } from 'date-fns/locale'
 import classNames from 'classnames'
-import { IPC_EVENTS } from '@shared/constants'
 import {
   groupByDay,
   NotificationAction,
   NotificationCategory,
   NotificationItem,
+  notificationListState,
   notificationPath,
   numberToCall,
 } from '@shared/notifications'
@@ -30,6 +30,7 @@ import {
   NotificationError,
   useNotificationCenterContext,
 } from '@renderer/hooks/useNotificationCenter'
+import { usePhoneIslandEventHandler } from '@renderer/hooks/usePhoneIslandEventHandler'
 import { useNethlinkData } from '@renderer/store'
 import { AddToPhonebookBox } from '../PhonebookModule/AddToPhonebookBox'
 import { usePhonebookModule } from '../PhonebookModule/hook/usePhonebookModule'
@@ -54,9 +55,10 @@ const getDayLabel = (day: string): string => {
 
 const ErrorNotice = ({ error }: { error: NotificationError }) => (
   <InlineNotification type='error' title={error.title}>
-    {error.isNetworkError
-      ? t('Notifications.Network error description')
-      : t('Notifications.Unknown error description')}
+    {error.description ??
+      (error.isNetworkError
+        ? t('Notifications.Network error description')
+        : t('Notifications.Unknown error description'))}
   </InlineNotification>
 )
 
@@ -74,7 +76,7 @@ const NotificationsBox = ({
     hasMore,
     isLoadingMore,
     loadMore,
-    retry,
+    loadNotifications,
     loadError,
     actionError,
     setRead,
@@ -85,13 +87,18 @@ const NotificationsBox = ({
     deleteMessage,
     copySummary,
   } = useNotificationCenterContext()
+  const { callNumber } = usePhoneIslandEventHandler()
   const [isRemovingAll, setIsRemovingAll] = useState(false)
   const [messageToDelete, setMessageToDelete] = useState<NotificationItem>()
   const listRef = useRef<HTMLDivElement>(null)
   const isFocusInList = useRef(false)
 
-  const isEmpty = notifications?.length === 0
-  const isLoadingNextPage = isEmpty && hasMore && !loadError
+  const listState = notificationListState({
+    items: notifications,
+    hasFailed: !!loadError,
+    hasMore,
+  })
+  const isLoadingNextPage = !!notifications && listState === 'loading'
 
   useEffect(() => {
     if (isLoadingNextPage && !isLoadingMore) loadMore()
@@ -114,7 +121,7 @@ const NotificationsBox = ({
     }
     const path = notificationPath(item)
     if (action === 'call_back') {
-      window.electron.send(IPC_EVENTS.EMIT_START_CALL, number, false)
+      callNumber(number)
     } else if (path) {
       window.api.openHostPage(path)
     }
@@ -122,22 +129,22 @@ const NotificationsBox = ({
   }
 
   const renderList = () => {
-    if (loadError && !notifications?.length) {
+    if (loadError && listState === 'error') {
       return (
         <div className='flex flex-col items-start gap-3 px-4 pt-4'>
           <ErrorNotice error={loadError} />
-          <Button variant='white' size='small' onClick={retry}>
+          <Button variant='white' size='small' onClick={loadNotifications}>
             {t('Common.Retry')}
           </Button>
         </div>
       )
     }
-    if (!notifications || isLoadingNextPage) {
+    if (!notifications || listState === 'loading') {
       return Array.from({ length: 3 }).map((_, idx) => (
         <SkeletonRow key={idx} />
       ))
     }
-    if (isEmpty) {
+    if (listState === 'empty') {
       return category === 'all' ? (
         <EmptyList
           icon={faBell}
@@ -314,12 +321,12 @@ const NotificationsBox = ({
 export const NotificationsModule = () => {
   const [, setSelectedContact] = usePhonebookModule().selectedContact
   const [isContactFormOpen, setIsContactFormOpen] = useState(false)
-  const { selectCategory, clearActionError, loadError, retry } =
+  const { selectCategory, clearActionError, loadError, loadNotifications } =
     useNotificationCenterContext()
 
   useEffect(() => {
     clearActionError()
-    if (loadError) retry()
+    if (loadError) loadNotifications()
     return () => {
       clearActionError()
       selectCategory('all')

@@ -813,6 +813,8 @@ export const useNethVoiceAPI = (
   }
 
   const Voicemail = {
+    list: async (): Promise<{ id: number | string }[] | undefined> =>
+      (await _GET(buildApiPath('/voicemail/list/all'))).rows,
     remove: async (id: number): Promise<void> => {
       await _POST(buildApiPath('/voicemail/delete'), { id: `${id}` })
     },

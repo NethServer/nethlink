@@ -542,6 +542,7 @@
     "Cannot remove notification": "Impossibile rimuovere la notifica",
     "Cannot remove all notifications": "Impossibile rimuovere tutte le notifiche",
     "Cannot delete message": "Impossibile eliminare il messaggio",
+    "The message no longer exists": "Il messaggio non esiste più.",
     "Cannot copy summary": "Impossibile copiare il riassunto",
     "Cannot retrieve notification preferences": "Impossibile recuperare le preferenze di notifica",
     "Cannot save notification preferences": "Impossibile salvare le preferenze di notifica",

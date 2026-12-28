@@ -12,10 +12,13 @@ import {
   callerText,
   DEFAULT_NOTIFICATION_PREFERENCES,
   groupByDay,
+  hasVoicemailMessage,
   isQuietTime,
   isSystemAlertDue,
   mergeAlertSettings,
+  notificationListState,
   notificationPath,
+  notificationsToRetry,
   rememberAlertedId,
   replayNotificationEvents,
   supportAfter,
@@ -534,28 +537,19 @@ test('summaries, transcriptions and voicemails have a page of the CTI', () => {
   assert.equal(notificationPath(item(1, { type: 'fax' })), undefined)
 })
 
-test('a click on the alert does the main action, or opens the list', () => {
-  const target = (over) => alertTarget(item(1, over), 'online')
-  const missedFrom = (number) => target({ data: { number, name: '' } })
-  assert.deepEqual(missedFrom('0000000001'), {
-    kind: 'call',
-    number: '0000000001',
-  })
-  assert.deepEqual(missedFrom('+39 000 1'), { kind: 'call', number: '+390001' })
-  assert.deepEqual(missedFrom('anonymous'), { kind: 'list' })
-  assert.deepEqual(target({ type: 'voicemail' }), {
+test('a click on the alert opens the page of the CTI, or the list', () => {
+  assert.deepEqual(alertTarget(item(1, { type: 'voicemail' })), {
     kind: 'page',
     path: '/history?section=Voicemail%20inbox',
   })
-  assert.deepEqual(target({ type: 'fax' }), { kind: 'list' })
+  assert.deepEqual(alertTarget(item(1, { type: 'fax' })), { kind: 'list' })
 })
 
-test('while the user cannot call the alert of a missed call opens the list', () => {
-  for (const presence of ['busy', 'ringing', 'offline', undefined]) {
-    assert.deepEqual(alertTarget(item(1), presence), { kind: 'list' })
+test('a click on the alert of a missed call never dials', () => {
+  for (const number of ['0000000001', '+39 000 1', 'anonymous', '']) {
+    const missed = item(1, { data: { number, name: '' } })
+    assert.deepEqual(alertTarget(missed), { kind: 'list' }, number)
   }
-  assert.equal(alertTarget(item(1), 'dnd').kind, 'call')
-  assert.equal(alertTarget(item(1, { type: 'voicemail' }), 'busy').kind, 'page')
 })
 
 test('the default preferences alert for everything but transcriptions', () => {
@@ -574,6 +568,11 @@ test('the default preferences alert for everything but transcriptions', () => {
   })
 })
 
+const UNKNOWN_PREFERENCES = {
+  ...DEFAULT_NOTIFICATION_PREFERENCES,
+  hide_details: true,
+}
+
 test('the alert settings of another account are ignored', () => {
   const preferences = {
     ...DEFAULT_NOTIFICATION_PREFERENCES,
@@ -581,14 +580,23 @@ test('the alert settings of another account are ignored', () => {
   }
   const known = { accountUID: 'a', preferences, dnd: true }
   assert.deepEqual(alertSettingsOf(known, 'a'), { preferences, dnd: true })
-  const defaults = { preferences: DEFAULT_NOTIFICATION_PREFERENCES, dnd: false }
+  const defaults = { preferences: UNKNOWN_PREFERENCES, dnd: false }
   assert.deepEqual(alertSettingsOf(known, 'b'), defaults)
   assert.deepEqual(alertSettingsOf(undefined, 'a'), defaults)
   assert.deepEqual(alertSettingsOf(known, undefined), defaults)
+})
+
+test('the details are hidden while the preferences are not known', () => {
   assert.deepEqual(alertSettingsOf({ accountUID: 'a', dnd: true }, 'a'), {
-    preferences: DEFAULT_NOTIFICATION_PREFERENCES,
+    preferences: UNKNOWN_PREFERENCES,
     dnd: true,
   })
+  const known = {
+    accountUID: 'a',
+    preferences: DEFAULT_NOTIFICATION_PREFERENCES,
+    dnd: false,
+  }
+  assert.equal(alertSettingsOf(known, 'a').preferences.hide_details, false)
 })
 
 test('a window that loads again does not forget the preferences', () => {
@@ -650,4 +658,46 @@ test('only the last alerted notifications are remembered', () => {
   const alerted = new Set()
   for (const id of [1, 2, 3, 3, 4]) rememberAlertedId(alerted, id, 3)
   assert.deepEqual([...alerted], [2, 3, 4])
+})
+
+test('a failed load is an error only without rows', () => {
+  const state = (items, hasFailed, hasMore) =>
+    notificationListState({ items, hasFailed, hasMore })
+  assert.equal(state(undefined, false, false), 'loading')
+  assert.equal(state(undefined, true, false), 'error')
+  assert.equal(state([], false, false), 'empty')
+  assert.equal(state([], false, true), 'loading')
+  assert.equal(state([], true, false), 'error')
+  assert.equal(state([], true, true), 'error')
+  assert.equal(state([item(1)], true, true), 'rows')
+  assert.equal(state([item(1)], false, false), 'rows')
+})
+
+test('the interval loads again only what is missing or failed', () => {
+  const retry = (over) =>
+    notificationsToRetry({
+      support: 'supported',
+      items: [],
+      hasFailed: false,
+      hasPreferences: true,
+      ...over,
+    })
+  assert.equal(retry({}), undefined)
+  assert.equal(retry({ items: undefined }), 'list')
+  assert.equal(retry({ hasFailed: true }), 'list')
+  assert.equal(retry({ items: [item(1)], hasFailed: true }), 'list')
+  assert.equal(retry({ hasPreferences: false }), 'preferences')
+  assert.equal(retry({ support: 'unknown', items: undefined }), 'list')
+  assert.equal(
+    retry({ support: 'unsupported', items: undefined, hasFailed: true }),
+    undefined,
+  )
+})
+
+test('a voicemail message exists when the server lists its id', () => {
+  const messages = [{ id: 7 }, { id: '8' }]
+  assert.equal(hasVoicemailMessage(messages, 7), true)
+  assert.equal(hasVoicemailMessage(messages, 8), true)
+  assert.equal(hasVoicemailMessage(messages, 9), false)
+  assert.equal(hasVoicemailMessage(undefined, 7), false)
 })

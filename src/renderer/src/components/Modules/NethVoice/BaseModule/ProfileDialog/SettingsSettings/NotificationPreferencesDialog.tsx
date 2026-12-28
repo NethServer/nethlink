@@ -11,6 +11,7 @@ import { Button, TextInput } from '@renderer/components/Nethesis'
 import { InlineNotification } from '@renderer/components/Nethesis/InlineNotification'
 import { useAccount } from '@renderer/hooks/useAccount'
 import { useLoggedNethVoiceAPI } from '@renderer/hooks/useLoggedNethVoiceAPI'
+import { useNotificationCenterContext } from '@renderer/hooks/useNotificationCenter'
 import { getNotificationTitle } from '@renderer/lib/notifications'
 import { useNethlinkData, useSharedState } from '@renderer/store'
 import { parseThemeToClassName, sendNotification } from '@renderer/utils'
@@ -88,9 +89,7 @@ export function NotificationPreferencesDialog() {
   const [, setIsNotificationsDialogOpen] = useNethlinkData(
     'isNotificationsDialogOpen',
   )
-  const [, setNotificationPreferences] = useNethlinkData(
-    'notificationPreferences',
-  )
+  const { savePreferences } = useNotificationCenterContext()
   const [account] = useSharedState('account')
   const [theme] = useSharedState('theme')
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
@@ -174,9 +173,7 @@ export function NotificationPreferencesDialog() {
 
     setIsSaving(true)
     try {
-      setNotificationPreferences(
-        await NethVoiceAPI.Notifications.savePreferences(preferences),
-      )
+      await savePreferences(preferences)
       const isSummaryEnabled = preferences.types.summary_ready.enabled
       if (
         isCallSummaryEnabled &&

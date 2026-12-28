@@ -24,6 +24,7 @@ import {
   availableActions,
   NotificationAction,
   NotificationItem,
+  numberToCall,
 } from '@shared/notifications'
 import { Button } from '@renderer/components/Nethesis'
 import { CustomThemedTooltip } from '@renderer/components/Nethesis/CustomThemedTooltip'
@@ -35,6 +36,7 @@ import {
   isKnownNotificationType,
 } from '@renderer/lib/notifications'
 import { useNethlinkData } from '@renderer/store'
+import { validatePhoneNumber } from '@renderer/utils'
 import { formatWait } from '../Queues/QueueItem'
 import { ActionsMenu, ActionsMenuItem } from './ActionsMenu'
 import { faAiSpark } from './icons'
@@ -197,7 +199,10 @@ export const NotificationRow = ({
   }
 
   const details = getDetails()
-  const actions = availableActions(notification)
+  const canCallBack = validatePhoneNumber(numberToCall(data))
+  const actions = availableActions(notification).filter(
+    (action) => action !== 'call_back' || canCallBack,
+  )
   const menuItems: ActionsMenuItem[] = [
     {
       icon: read ? faEnvelope : faEnvelopeOpen,

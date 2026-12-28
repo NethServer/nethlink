@@ -322,23 +322,48 @@ export const notificationPath = ({
 }
 
 export type NotificationAlertTarget =
-  | { kind: 'call'; number: string }
-  | { kind: 'page'; path: string }
-  | { kind: 'list' }
+  { kind: 'page'; path: string } | { kind: 'list' }
 
 export const alertTarget = (
   notification: NotificationItem,
-  presence: string | undefined,
 ): NotificationAlertTarget => {
   const path = notificationPath(notification)
-  if (path) {
-    return { kind: 'page', path }
-  }
-  const canCall =
-    !!presence && !['busy', 'ringing', 'offline'].includes(presence)
-  return canCall && availableActions(notification).includes('call_back')
-    ? { kind: 'call', number: numberToCall(notification.data) }
-    : { kind: 'list' }
+  return path ? { kind: 'page', path } : { kind: 'list' }
+}
+
+export const hasVoicemailMessage = (
+  messages: { id: number | string }[] | undefined,
+  id: number,
+): boolean => !!messages?.some((message) => `${message.id}` === `${id}`)
+
+export const notificationListState = ({
+  items,
+  hasFailed,
+  hasMore,
+}: {
+  items: NotificationItem[] | undefined
+  hasFailed: boolean
+  hasMore: boolean
+}): 'rows' | 'error' | 'loading' | 'empty' => {
+  if (items?.length) return 'rows'
+  if (hasFailed) return 'error'
+  return !items || hasMore ? 'loading' : 'empty'
+}
+
+export const notificationsToRetry = ({
+  support,
+  items,
+  hasFailed,
+  hasPreferences,
+}: {
+  support: NotificationSupport
+  items: NotificationItem[] | undefined
+  hasFailed: boolean
+  hasPreferences: boolean
+}): 'list' | 'preferences' | undefined => {
+  if (support === 'unsupported') return undefined
+  if (!items || hasFailed) return 'list'
+  return hasPreferences ? undefined : 'preferences'
 }
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
@@ -382,7 +407,10 @@ export const alertSettingsOf = (
 ): NotificationAlertSettings => {
   const current = known?.accountUID === accountUID ? known : undefined
   return {
-    preferences: current?.preferences ?? DEFAULT_NOTIFICATION_PREFERENCES,
+    preferences: current?.preferences ?? {
+      ...DEFAULT_NOTIFICATION_PREFERENCES,
+      hide_details: true,
+    },
     dnd: current?.dnd ?? false,
   }
 }
