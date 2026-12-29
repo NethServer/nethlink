@@ -169,7 +169,7 @@ export function ChatModule() {
                 <button
                   type='button'
                   onClick={() => openChat(c.peer)}
-                  className='flex min-h-14 min-w-0 flex-1 items-start gap-3 rounded-md py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+                  className='flex min-h-14 min-w-0 flex-1 items-start gap-3 rounded-md py-3 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
                 >
                   <div className='flex shrink-0 flex-col pt-0.5'>
                     {c.kind === 'group' && !c.avatar ? (
@@ -265,7 +265,7 @@ export function ChatModule() {
                         (leaves(c) ? t('Chat.Leave') : t('Chat.Delete')) || ''
                       }
                       onClick={() => setToDelete(c)}
-                      className='rounded-lg p-2 text-gray-600 hover:text-textRedLight focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:text-gray-400 dark:hover:text-textRedDark dark:focus-visible:ring-primaryRingDark'
+                      className='rounded-lg p-2 text-gray-600 hover:text-textRedLight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:text-gray-400 dark:hover:text-textRedDark dark:focus-visible:ring-primaryRingDark'
                     >
                       <FontAwesomeIcon
                         icon={leaves(c) ? LeaveIcon : DeleteIcon}

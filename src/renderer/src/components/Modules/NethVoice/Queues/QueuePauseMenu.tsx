@@ -91,13 +91,13 @@ export const QueuePauseMenu = ({
       </MenuButton>
       <MenuItems
         anchor='bottom end'
-        className='z-[110] min-w-44 rounded-lg border border-borderLight bg-white py-1 shadow-lg [--anchor-gap:4px] focus:outline-none dark:border-borderDark dark:bg-gray-950'
+        className='z-[110] min-w-44 rounded-lg border border-borderLight bg-white py-1 shadow-lg [--anchor-gap:4px] focus:outline-hidden dark:border-borderDark dark:bg-gray-950'
       >
         {PAUSE_REASONS.map((reason) => (
           <MenuItem key={reason || 'generic'}>
             <button
               type='button'
-              className='flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-titleLight data-[focus]:bg-hoverLight dark:text-titleDark dark:data-[focus]:bg-hoverDark'
+              className='flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-titleLight data-focus:bg-hoverLight dark:text-titleDark dark:data-focus:bg-hoverDark'
               onClick={() => onSelect(reason)}
             >
               <FontAwesomeIcon

@@ -42,11 +42,11 @@ export const AvailableAccountList = ({
         })}
       </div>
       <div className='my-4 flex items-center gap-4'>
-        <div className='flex-grow border-b border-borderLight dark:border-borderDark' />
+        <div className='grow border-b border-borderLight dark:border-borderDark' />
         <span className='text-sm text-gray-600 dark:text-gray-400'>
           {t('Common.or')}
         </span>
-        <div className='flex-grow border-b border-borderLight dark:border-borderDark' />
+        <div className='grow border-b border-borderLight dark:border-borderDark' />
       </div>
       <Button
         variant='tertiary'

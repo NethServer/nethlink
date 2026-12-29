@@ -115,7 +115,7 @@ export function SettingsNotificationsDialog() {
               </span>
               <button
                 type='button'
-                className='inline-flex h-4 w-4 items-center justify-center rounded-full text-iconTooltip focus:outline-none focus:ring-2 focus:ring-primaryRing focus:ring-offset-2 focus:ring-offset-elevationL1 dark:text-iconTooltipDark dark:focus:ring-primaryRingDark dark:focus:ring-offset-bgDark'
+                className='inline-flex h-4 w-4 items-center justify-center rounded-full text-iconTooltip focus:outline-hidden focus:ring-2 focus:ring-primaryRing focus:ring-offset-2 focus:ring-offset-elevationL1 dark:text-iconTooltipDark dark:focus:ring-primaryRingDark dark:focus:ring-offset-bgDark'
                 aria-label={
                   t('Settings.CallSummaryNotificationsDescription') as string
                 }
@@ -146,7 +146,7 @@ export function SettingsNotificationsDialog() {
                   }}
                   className={classNames(
                     'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ease-out',
-                    'focus:outline-none focus:ring-2 focus:ring-primaryRing focus:ring-offset-2 focus:ring-offset-elevationL1 dark:focus:ring-primaryRingDark dark:focus:ring-offset-bgDark',
+                    'focus:outline-hidden focus:ring-2 focus:ring-primaryRing focus:ring-offset-2 focus:ring-offset-elevationL1 dark:focus:ring-primaryRingDark dark:focus:ring-offset-bgDark',
                     callSummaryNotifications
                       ? 'bg-productPrimaryNethlinkActive dark:bg-productPrimaryNethlinkActiveDark'
                       : 'bg-surfaceToggleBackgroundDisabled dark:bg-surfaceToggleBackgroundDisabledDark',

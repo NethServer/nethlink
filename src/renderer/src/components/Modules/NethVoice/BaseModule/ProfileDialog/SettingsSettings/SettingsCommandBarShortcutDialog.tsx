@@ -217,7 +217,7 @@ export function SettingsCommandBarShortcutDialog() {
                 }}
                 aria-label={t('TopBar.Command bar shortcut title') as string}
                 placeholder={t('Common.Shortcut') as string}
-                className='flex-grow'
+                className='grow'
                 helper={errors.combo?.message || undefined}
                 error={!!errors.combo?.message}
                 value={combo}

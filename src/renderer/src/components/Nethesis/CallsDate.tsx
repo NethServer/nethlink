@@ -157,7 +157,7 @@ export const CallsDate: FC<CallsDateProps> = ({
         </div>
       ) : (
         <div
-          className={`flex flex-col justify-center flex-shrink-0 ${spaced ? 'gap-1.5' : ''}`}
+          className={`flex flex-col justify-center shrink-0 ${spaced ? 'gap-1.5' : ''}`}
         >
           <div className='text-gray-600 dark:text-gray-100 font-normal text-[14px] leading-5'>
             {headerText}

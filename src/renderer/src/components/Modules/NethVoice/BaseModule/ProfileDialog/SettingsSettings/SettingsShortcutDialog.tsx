@@ -185,7 +185,7 @@ export function SettingsShortcutDialog() {
                 }}
                 aria-label={t('TopBar.Call shortcut title') as string}
                 placeholder={t('Common.Shortcut') as string}
-                className='flex-grow'
+                className='grow'
                 helper={errors.combo?.message || undefined}
                 error={!!errors.combo?.message}
                 value={combo}

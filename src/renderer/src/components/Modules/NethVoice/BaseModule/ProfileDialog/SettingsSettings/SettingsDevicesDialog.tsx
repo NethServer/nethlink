@@ -312,7 +312,7 @@ export function SettingsDeviceDialog() {
                   onClick={() => setHeadsetEnabled((prev) => !prev)}
                   className={classNames(
                     'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ease-out',
-                    'focus:outline-none focus:ring-2 focus:ring-primaryRing focus:ring-offset-2 focus:ring-offset-elevationL1 dark:focus:ring-primaryRingDark dark:focus:ring-offset-bgDark',
+                    'focus:outline-hidden focus:ring-2 focus:ring-primaryRing focus:ring-offset-2 focus:ring-offset-elevationL1 dark:focus:ring-primaryRingDark dark:focus:ring-offset-bgDark',
                     headsetEnabled
                       ? 'bg-productPrimaryNethlinkActive dark:bg-productPrimaryNethlinkActiveDark'
                       : 'bg-surfaceToggleBackgroundDisabled dark:bg-surfaceToggleBackgroundDisabledDark',

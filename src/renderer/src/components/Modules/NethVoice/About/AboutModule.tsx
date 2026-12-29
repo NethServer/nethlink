@@ -43,7 +43,7 @@ export function AboutModule() {
                   company: (
                     <button
                       type='button'
-                      className='rounded text-textBlueLight hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:text-textBlueDark dark:focus-visible:ring-primaryRingDark'
+                      className='rounded-sm text-textBlueLight hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:text-textBlueDark dark:focus-visible:ring-primaryRingDark'
                       onClick={openCompanyUrl}
                     />
                   ),

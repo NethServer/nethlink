@@ -34,8 +34,8 @@ export function SidebarButton({
         data-tooltip-id={tooltipId}
         data-tooltip-content={label}
         className={classNames(
-          'relative flex size-8 items-center justify-center rounded transition-colors duration-200',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark',
+          'relative flex size-8 items-center justify-center rounded-sm transition-colors duration-200',
+          'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark',
           isSelected
             ? 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-50'
             : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-50',

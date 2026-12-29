@@ -66,7 +66,7 @@ export const InlineNotification: FC<InlineNotificationProps> = ({
       className={classNames(theme.base, theme.type[type], className)}
       role='alert'
     >
-      <div className='flex-shrink-0'>{icon}</div>
+      <div className='shrink-0'>{icon}</div>
       <div className='ml-3'>
         <h3 className={theme.titleStyle[type]}>{title}</h3>
         {children && <div className={theme.childrenText[type]}>{children}</div>}

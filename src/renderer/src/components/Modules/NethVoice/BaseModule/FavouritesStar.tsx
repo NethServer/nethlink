@@ -38,7 +38,7 @@ export const FavouriteStar = ({
         aria-label={label}
         data-tooltip-id={tooltipId}
         data-tooltip-content={label}
-        className='flex shrink-0 items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+        className='flex shrink-0 items-center rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
         onClick={() =>
           isSearchData
             ? toggleFavouriteFromSearch(contact as SearchData)

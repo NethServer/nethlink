@@ -454,7 +454,7 @@ export function CommandBarPage() {
                   'w-full rounded-lg border bg-bgInput py-2 pl-10 pr-3 text-sm dark:bg-bgInputDark',
                   'text-titleLight dark:text-titleDark',
                   'border-gray-300 dark:border-gray-500',
-                  'focus:border-primaryRing focus:outline-none focus:ring-2 focus:ring-primaryRing dark:focus:border-primaryDark dark:focus:ring-primaryDark',
+                  'focus:border-primaryRing focus:outline-hidden focus:ring-2 focus:ring-primaryRing dark:focus:border-primaryDark dark:focus:ring-primaryDark',
                   'placeholder:text-gray-400 dark:placeholder:text-gray-500',
                 )}
                 autoFocus

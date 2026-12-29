@@ -111,7 +111,7 @@ export const MultiSelectCombobox: FC<MultiSelectComboboxProps> = ({
     <div className={classNames('relative', className)} ref={containerRef}>
       <div
         className={classNames(
-          'relative flex min-h-[42px] w-full flex-wrap items-center gap-1.5 rounded-md border bg-bgInput px-3 py-1.5 pr-10 shadow-sm transition dark:bg-bgInputDark',
+          'relative flex min-h-[42px] w-full flex-wrap items-center gap-1.5 rounded-md border bg-bgInput px-3 py-1.5 pr-10 shadow-xs transition dark:bg-bgInputDark',
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-text',
           error
             ? 'border-rose-500 focus-within:border-rose-500 focus-within:ring-1 focus-within:ring-rose-500'
@@ -122,13 +122,13 @@ export const MultiSelectCombobox: FC<MultiSelectComboboxProps> = ({
         {selected.map((option) => (
           <span
             key={option}
-            className='inline-flex w-fit items-center gap-x-1 rounded bg-gray-200 px-2.5 py-0.5 text-sm font-medium text-gray-800 dark:bg-gray-600 dark:text-gray-100'
+            className='inline-flex w-fit items-center gap-x-1 rounded-sm bg-gray-200 px-2.5 py-0.5 text-sm font-medium text-gray-800 dark:bg-gray-600 dark:text-gray-100'
           >
             {option}
             {!disabled && (
               <button
                 type='button'
-                className='ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded hover:bg-black/10 dark:hover:bg-white/10'
+                className='ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-sm hover:bg-black/10 dark:hover:bg-white/10'
                 aria-label={
                   removeLabel ? removeLabel(option) : `Remove ${option}`
                 }
@@ -148,7 +148,7 @@ export const MultiSelectCombobox: FC<MultiSelectComboboxProps> = ({
             id={id}
             type='text'
             disabled={disabled}
-            className='min-w-[6rem] flex-1 border-0 bg-transparent p-0 text-sm text-titleLight placeholder:text-placeHolderInputText focus:outline-none focus:ring-0 disabled:cursor-not-allowed dark:text-titleDark dark:placeholder:text-placeHolderInputTextDark'
+            className='min-w-[6rem] flex-1 border-0 bg-transparent p-0 text-sm text-titleLight placeholder:text-placeHolderInputText focus:outline-hidden focus:ring-0 disabled:cursor-not-allowed dark:text-titleDark dark:placeholder:text-placeHolderInputTextDark'
             placeholder={selected.length === 0 ? placeholder : ''}
             value={search}
             onChange={(e) => {

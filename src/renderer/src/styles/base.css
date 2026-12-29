@@ -1,0 +1,38 @@
+*,
+::before,
+::after {
+  border-color: var(--color-gray-200);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-gray-400);
+}
+
+button,
+[role='button'] {
+  cursor: pointer;
+}
+
+:disabled {
+  cursor: default;
+}
+
+select:where(:disabled) {
+  opacity: 0.7;
+}
+
+td,
+th {
+  padding: 1px;
+}
+
+html {
+  font-family: 'Poppins', system-ui, sans-serif;
+  @apply h-full;
+}
+
+body {
+  @apply h-full overflow-hidden;
+  @apply select-none;
+}

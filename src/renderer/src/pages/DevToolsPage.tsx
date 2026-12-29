@@ -42,7 +42,7 @@ export const DevToolsPage = ({ handleRefreshConnection }: DevToolProps) => {
   }) => {
     return (
       <button
-        className='p-1 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 rounded-sm text-gray-900 dark:text-gray-100 hover:text-blue-700 w-100 mx-2'
+        className='p-1 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 rounded-xs text-gray-900 dark:text-gray-100 hover:text-blue-700 mx-2'
         onClick={onClick}
       >
         <div className='flex flex-row justify-start items-center gap-2'>
