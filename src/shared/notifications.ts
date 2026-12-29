@@ -462,6 +462,23 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   quiet_hours: { enabled: false, start: '', end: '' },
 }
 
+const keepEdits = <T>(saved: T, edited: T, latest: T): T => {
+  if (typeof edited !== 'object' || edited === null) {
+    return edited === saved ? latest : edited
+  }
+  const merged = { ...latest }
+  for (const key in edited) {
+    merged[key] = keepEdits(saved[key], edited[key], latest[key])
+  }
+  return merged
+}
+
+export const mergePreferences = (
+  saved: NotificationPreferences,
+  edited: NotificationPreferences,
+  latest: NotificationPreferences,
+): NotificationPreferences => keepEdits(saved, edited, latest)
+
 export const quietHoursErrors = ({
   enabled,
   start,

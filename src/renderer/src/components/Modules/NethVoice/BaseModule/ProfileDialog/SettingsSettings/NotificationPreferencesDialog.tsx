@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { DialogTitle } from '@headlessui/react'
 import { t } from 'i18next'
 import classNames from 'classnames'
 import {
   NotificationPreferences,
   NotificationType,
+  mergePreferences,
   quietHoursErrors,
 } from '@shared/notifications'
 import { Modal } from '@renderer/components/Modal'
@@ -160,22 +162,39 @@ export function NotificationPreferencesDialog() {
 
   const close = () => setIsNotificationsDialogOpen(false)
 
+  const focusInvalidQuietHours = (
+    errors: ReturnType<typeof quietHoursErrors>,
+  ) => {
+    if (!errors.start && !errors.end) return false
+    const invalidField = errors.start ? startRef : endRef
+    invalidField.current?.focus()
+    return true
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
     e.stopPropagation()
     if (isSaving || !preferences || !saved) return
 
     setIsSubmitted(true)
-    if (quietErrors.start || quietErrors.end) {
-      const invalidField = quietErrors.start ? startRef : endRef
-      invalidField.current?.focus()
-      return
-    }
+    if (focusInvalidQuietHours(quietErrors)) return
 
     setIsSaving(true)
     try {
-      await savePreferences(preferences)
-      const isSummaryEnabled = preferences.types.summary_ready.enabled
+      const latest = await loadPreferences()
+      const merged = mergePreferences(saved, preferences, latest)
+      const mergedErrors = quietHoursErrors(merged.quiet_hours)
+      if (mergedErrors.start || mergedErrors.end) {
+        if (!isMounted.current) return
+        flushSync(() => {
+          setSaved(latest)
+          setPreferences(merged)
+        })
+        focusInvalidQuietHours(mergedErrors)
+        return
+      }
+      await savePreferences(merged)
+      const isSummaryEnabled = merged.types.summary_ready.enabled
       if (
         isCallSummaryEnabled &&
         isSummaryEnabled !== saved.types.summary_ready.enabled

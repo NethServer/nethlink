@@ -17,6 +17,7 @@ import {
   isQuietTime,
   isSystemAlertDue,
   mergeAlertSettings,
+  mergePreferences,
   notificationListState,
   notificationPath,
   notificationsToRetry,
@@ -741,6 +742,41 @@ test('enabled quiet hours need a start and a different end', () => {
   assert.deepEqual(errors('22:00', '22:00'), { end: 'same' })
   assert.deepEqual(errors('22:00', '22:00', false), {})
   assert.deepEqual(errors('', '', false), {})
+})
+
+test('only the edited preferences replace the ones changed elsewhere', () => {
+  const saved = DEFAULT_NOTIFICATION_PREFERENCES
+  const edited = {
+    ...saved,
+    types: {
+      ...saved.types,
+      voicemail: { ...saved.types.voicemail, alert: false },
+    },
+    quiet_hours: { enabled: true, start: '22:00', end: '07:00' },
+  }
+  const latest = {
+    ...saved,
+    types: {
+      ...saved.types,
+      voicemail: { ...saved.types.voicemail, enabled: false },
+      missed_call: { ...saved.types.missed_call, alert: false },
+    },
+    hide_details: !saved.hide_details,
+    quiet_hours: { enabled: false, start: '21:00', end: '06:00' },
+  }
+
+  assert.deepEqual(mergePreferences(saved, edited, latest), {
+    ...saved,
+    types: {
+      ...saved.types,
+      voicemail: { enabled: false, alert: false },
+      missed_call: { ...saved.types.missed_call, alert: false },
+    },
+    hide_details: !saved.hide_details,
+    quiet_hours: { enabled: true, start: '22:00', end: '07:00' },
+  })
+  assert.deepEqual(mergePreferences(saved, saved, latest), latest)
+  assert.deepEqual(mergePreferences(saved, edited, saved), edited)
 })
 
 const preferencesSync = () => {
