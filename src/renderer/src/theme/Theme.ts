@@ -3,13 +3,13 @@
 
 const theme = {
   button: {
-    base: 'inline-flex content-center items-center justify-center font-medium tracking-wide transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark ring-offset-bgLight dark:ring-offset-bgDark focus:z-20 disabled:cursor-not-allowed disabled:opacity-50',
+    base: 'inline-flex content-center items-center justify-center font-medium tracking-wide transition-colors duration-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark ring-offset-bgLight dark:ring-offset-bgDark focus:z-20 disabled:cursor-not-allowed disabled:opacity-50',
     primary:
       'border border-transparent bg-primary dark:bg-primaryDark text-white dark:text-primaryButtonTextDark hover:bg-primaryHover dark:hover:bg-primaryDarkHover disabled:hover:bg-primary dark:disabled:hover:bg-primaryDark leading-5 text-sm',
     secondary:
-      'border shadow-sm border-gray-300 dark:border-gray-500 bg-transparent text-primary dark:text-primaryDark hover:bg-hoverLight dark:hover:bg-hoverDark leading-5 text-sm',
+      'border shadow-xs border-gray-300 dark:border-gray-500 bg-transparent text-primary dark:text-primaryDark hover:bg-hoverLight dark:hover:bg-hoverDark leading-5 text-sm',
     white:
-      'border shadow-sm border-gray-300 dark:border-gray-500 bg-transparent text-primary dark:text-primaryDark hover:bg-hoverLight dark:hover:bg-hoverDark leading-5 text-sm',
+      'border shadow-xs border-gray-300 dark:border-gray-500 bg-transparent text-primary dark:text-primaryDark hover:bg-hoverLight dark:hover:bg-hoverDark leading-5 text-sm',
     ghost:
       'border border-transparent text-primary dark:text-primaryDark hover:bg-hoverLight dark:hover:bg-hoverDark leading-5 text-sm',
     tertiary:
@@ -19,7 +19,7 @@ const theme = {
     danger:
       'border border-transparent bg-rose-700 hover:bg-rose-800 text-white dark:bg-rose-600 dark:hover:bg-rose-500 dark:text-white leading-5 text-sm',
     rounded: {
-      small: 'rounded',
+      small: 'rounded-sm',
       base: 'rounded-md',
     },
     sizes: {
@@ -33,9 +33,9 @@ const theme = {
   },
   switch: {
     background:
-      'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primaryRing dark:focus:ring-primaryRingDark',
+      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primaryRing dark:focus:ring-primaryRingDark',
     circle:
-      'pointer-events-none inline-block h-5 w-5 transform rounded-full shadow ring-0 transition duration-200 ease-in-out bg-white dark:bg-gray-200',
+      'pointer-events-none inline-block h-5 w-5 transform rounded-full shadow-sm ring-0 transition duration-200 ease-in-out bg-white dark:bg-gray-200',
     on: {
       translate: 'translate-x-5',
       gray: 'bg-gray-400 dark:bg-gray-500',
@@ -48,7 +48,7 @@ const theme = {
     },
   },
   iconSwitch: {
-    base: 'transition-colors duration-200 transform focus:outline-none focus:ring-2 focus:z-20 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed inline-block cursor-pointer rounded-md text-gray-700 hover:bg-gray-200 focus:ring-primaryRing dark:text-gray-100 dark:hover:bg-gray-900 dark:focus:ring-primaryRingDark',
+    base: 'transition-colors duration-200 transform focus:outline-hidden focus:ring-2 focus:z-20 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed inline-block cursor-pointer rounded-md text-gray-700 hover:bg-gray-200 focus:ring-primaryRing dark:text-gray-100 dark:hover:bg-gray-900 dark:focus:ring-primaryRingDark',
     sizes: {
       small: 'px-1.5 py-1 text-xs',
       base: 'px-2 py-1 text-base',
@@ -108,7 +108,7 @@ const theme = {
   },
   modal: {
     panel: {
-      base: 'relative transform overflow-hidden rounded-lg text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg bg-white dark:bg-gray-900',
+      base: 'relative translate-x-0 overflow-hidden rounded-lg text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg bg-white dark:bg-gray-900',
       transition: {
         enter: 'ease-out duration-300',
         enterFrom: 'opacity-0',
@@ -121,7 +121,7 @@ const theme = {
     content:
       'px-4 pt-5 pb-4 sm:p-6 sm:pb-4 sm:flex sm:items-start bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100',
     background: {
-      base: 'fixed inset-0 bg-opacity-75 dark:bg-opacity-75 transition-opacity bg-gray-500 dark:bg-gray-500',
+      base: 'fixed inset-0 transition-opacity bg-gray-500/75 dark:bg-gray-500/75',
       transition: {
         enter: 'ease-out duration-300',
         enterFrom: 'opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95',
@@ -268,7 +268,7 @@ const theme = {
   badge: {
     base: 'inline-flex font-medium items-center',
     rounded: {
-      base: 'rounded',
+      base: 'rounded-sm',
       full: 'rounded-full',
     },
     sizes: {
@@ -370,7 +370,7 @@ const theme = {
       centered: 'justify-center',
     },
     items: {
-      base: 'absolute z-10 origin-top-right rounded-md  shadow-lg ring-1 ring-opacity-5 focus:outline-none bg-white ring-black dark:bg-gray-900 dark:ring-gray-700',
+      base: 'absolute z-10 origin-top-right rounded-md  shadow-lg ring-1 focus:outline-hidden bg-white ring-black/5 dark:bg-gray-900 dark:ring-gray-700',
       position: {
         right: 'left-0 w-60 mt-2',
         left: 'right-0 w-60 mt-2',
@@ -401,7 +401,7 @@ const theme = {
     },
   },
   card: {
-    base: 'block max-w-md rounded-lg border shadow bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700',
+    base: 'block max-w-md rounded-lg border shadow-sm bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700',
     wrapper: {
       border: 'border-t-2',
       rounded: 'rounded-lg',
@@ -447,7 +447,7 @@ const theme = {
     },
   },
   toast: {
-    base: 'pointer-events-auto max-w-xl overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-black ring-opacity-5 rounded-md py-4 pl-8 pr-16 w-full flex items-center',
+    base: 'pointer-events-auto max-w-xl overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-black/5 rounded-md py-4 pl-8 pr-16 w-full flex items-center',
     type: {
       info: '',
       error: '',

@@ -30,7 +30,7 @@ export const FavouriteFilter = () => {
           type='button'
           role='menuitemradio'
           aria-checked={isSelected}
-          className='flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-titleLight data-[focus]:bg-hoverLight dark:text-titleDark dark:data-[focus]:bg-hoverDark'
+          className='flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-titleLight data-focus:bg-hoverLight dark:text-titleDark dark:data-focus:bg-hoverDark'
           onClick={() => setFilter(type)}
         >
           <FontAwesomeIcon
@@ -63,7 +63,7 @@ export const FavouriteFilter = () => {
       </MenuButton>
       <MenuItems
         anchor='bottom end'
-        className='z-[110] min-w-48 rounded-lg border border-borderLight bg-white py-1 shadow-lg focus:outline-none dark:border-borderDark dark:bg-gray-950'
+        className='z-[110] min-w-48 rounded-lg border border-borderLight bg-white py-1 shadow-lg focus:outline-hidden dark:border-borderDark dark:bg-gray-950'
       >
         <div className='px-4 pb-1 pt-2 text-xs font-medium text-gray-600 dark:text-gray-400'>
           {t('SpeedDial.Order by')}

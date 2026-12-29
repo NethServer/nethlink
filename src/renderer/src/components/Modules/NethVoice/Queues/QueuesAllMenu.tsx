@@ -23,7 +23,7 @@ import { PAUSE_REASON_ITEMS } from './QueuePauseMenu'
 import { PAUSE_REASONS, PauseReason } from './hook/useQueuesModule'
 
 const ITEM_CLASSES =
-  'flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-titleLight data-[focus]:bg-hoverLight dark:text-titleDark dark:data-[focus]:bg-hoverDark'
+  'flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-titleLight data-focus:bg-hoverLight dark:text-titleDark dark:data-focus:bg-hoverDark'
 
 const Item = ({
   icon,
@@ -93,7 +93,7 @@ export const QueuesAllMenu = ({
       </MenuButton>
       <MenuItems
         anchor='bottom end'
-        className='z-[110] min-w-52 rounded-lg border border-borderLight bg-white py-1 shadow-lg [--anchor-gap:4px] focus:outline-none dark:border-borderDark dark:bg-gray-950'
+        className='z-[110] min-w-52 rounded-lg border border-borderLight bg-white py-1 shadow-lg [--anchor-gap:4px] focus:outline-hidden dark:border-borderDark dark:bg-gray-950'
       >
         {login && (
           <Item

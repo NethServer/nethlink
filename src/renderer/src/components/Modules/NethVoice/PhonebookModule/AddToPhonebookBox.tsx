@@ -462,7 +462,7 @@ export function AddToPhonebookBox({ close }) {
                 aria-label={t('Phonebook.Visibility info') ?? undefined}
                 data-tooltip-id='phonebook-visibility-info'
                 data-tooltip-content={t('Phonebook.Visibility info')}
-                className='ml-2 flex items-center rounded-full text-iconTooltip focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:text-iconTooltipDark dark:focus-visible:ring-primaryRingDark'
+                className='ml-2 flex items-center rounded-full text-iconTooltip focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:text-iconTooltipDark dark:focus-visible:ring-primaryRingDark'
               >
                 <FontAwesomeIcon
                   icon={faCircleInfo}
@@ -939,7 +939,7 @@ export function AddToPhonebookBox({ close }) {
                 {!isFieldVisible('address') && (
                   <button
                     type='button'
-                    className='block w-full px-4 py-2 text-left text-sm text-titleLight transition hover:bg-hoverLight focus:outline-none focus-visible:bg-hoverLight dark:text-titleDark dark:hover:bg-hoverDark dark:focus-visible:bg-hoverDark'
+                    className='block w-full px-4 py-2 text-left text-sm text-titleLight transition hover:bg-hoverLight focus:outline-hidden focus-visible:bg-hoverLight dark:text-titleDark dark:hover:bg-hoverDark dark:focus-visible:bg-hoverDark'
                     onClick={() => {
                       revealField('address')
                       setIsAddFieldOpen(false)
@@ -957,7 +957,7 @@ export function AddToPhonebookBox({ close }) {
                   >
                     <button
                       type='button'
-                      className='flex w-full items-center justify-between px-4 py-2 text-left text-sm text-titleLight transition hover:bg-hoverLight focus:outline-none focus-visible:bg-hoverLight dark:text-titleDark dark:hover:bg-hoverDark dark:focus-visible:bg-hoverDark'
+                      className='flex w-full items-center justify-between px-4 py-2 text-left text-sm text-titleLight transition hover:bg-hoverLight focus:outline-hidden focus-visible:bg-hoverLight dark:text-titleDark dark:hover:bg-hoverDark dark:focus-visible:bg-hoverDark'
                       aria-haspopup='menu'
                       aria-expanded={isSocialSubmenuOpen}
                       onClick={() =>
@@ -981,7 +981,7 @@ export function AddToPhonebookBox({ close }) {
                           <button
                             key={o.key}
                             type='button'
-                            className='block w-full px-4 py-2 text-left text-sm text-titleLight transition hover:bg-hoverLight focus:outline-none focus-visible:bg-hoverLight dark:text-titleDark dark:hover:bg-hoverDark dark:focus-visible:bg-hoverDark'
+                            className='block w-full px-4 py-2 text-left text-sm text-titleLight transition hover:bg-hoverLight focus:outline-hidden focus-visible:bg-hoverLight dark:text-titleDark dark:hover:bg-hoverDark dark:focus-visible:bg-hoverDark'
                             onClick={() => {
                               revealField(o.key)
                               setIsSocialSubmenuOpen(false)
@@ -998,7 +998,7 @@ export function AddToPhonebookBox({ close }) {
                 {!isFieldVisible('url') && (
                   <button
                     type='button'
-                    className='block w-full px-4 py-2 text-left text-sm text-titleLight transition hover:bg-hoverLight focus:outline-none focus-visible:bg-hoverLight dark:text-titleDark dark:hover:bg-hoverDark dark:focus-visible:bg-hoverDark'
+                    className='block w-full px-4 py-2 text-left text-sm text-titleLight transition hover:bg-hoverLight focus:outline-hidden focus-visible:bg-hoverLight dark:text-titleDark dark:hover:bg-hoverDark dark:focus-visible:bg-hoverDark'
                     onClick={() => {
                       revealField('url')
                       setIsAddFieldOpen(false)

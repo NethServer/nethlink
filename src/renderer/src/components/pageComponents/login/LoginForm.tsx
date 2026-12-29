@@ -576,7 +576,7 @@ export const LoginForm = ({ onError, handleRefreshConnection }) => {
               onSubmit={(e) => handle2FAVerification(e)}
               className='space-y-6 mt-6'
             >
-              <div className='flex flex-col space-y-2 text-center'>
+              <div className='flex flex-col gap-2 text-center'>
                 <p className='text-sm text-gray-600 dark:text-gray-200 mb-2'>
                   {t('Login.2FA.OTP code')}
                 </p>

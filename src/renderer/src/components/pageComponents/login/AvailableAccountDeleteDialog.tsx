@@ -39,7 +39,7 @@ export const AvailableAccountDeleteDialog = ({
       className='font-Poppins'
     >
       <Modal.Content>
-        <div className='mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0 bg-bgAmberLight dark:bg-bgAmberDark '>
+        <div className='mx-auto flex size-12 shrink-0 items-center justify-center rounded-full sm:mx-0 bg-bgAmberLight dark:bg-bgAmberDark '>
           <FontAwesomeIcon
             icon={WarningIcon}
             className='size-6 text-iconAmberLight dark:text-iconAmberDark'

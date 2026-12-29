@@ -174,7 +174,7 @@ export const ContactNameAndActions = ({
               className={classNames(
                 'min-w-0 truncate whitespace-nowrap text-left text-sm font-medium text-titleLight dark:text-titleDark',
                 onOpenDetail
-                  ? 'rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+                  ? 'rounded-sm hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
                   : '',
               )}
               onClick={onOpenDetail ? onClick : undefined}
@@ -221,7 +221,7 @@ export const ContactNameAndActions = ({
                   data-tooltip-id={callTooltipId}
                   data-tooltip-content={t('Operators.Call') as string}
                   className={classNames(
-                    'flex shrink-0 items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark',
+                    'flex shrink-0 items-center rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark',
                     isCallDisabled
                       ? 'cursor-not-allowed text-gray-500 dark:text-gray-400'
                       : 'text-gray-600 hover:text-textBlueLight dark:text-gray-400 dark:hover:text-textBlueDark',
@@ -263,7 +263,7 @@ export const ContactNameAndActions = ({
                       : t('Operators.Video call')) as string
                   }
                   className={classNames(
-                    'flex shrink-0 items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark',
+                    'flex shrink-0 items-center rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark',
                     isVideoCallDisabled
                       ? 'cursor-not-allowed text-gray-500 dark:text-gray-400'
                       : 'text-gray-600 hover:text-textBlueLight dark:text-gray-400 dark:hover:text-textBlueDark',
@@ -328,7 +328,7 @@ export const ContactNameAndActions = ({
                 <button
                   type='button'
                   onClick={onClick}
-                  className='ml-2 shrink-0 rounded text-sm text-textBlueLight hover:text-primaryHover hover:underline dark:text-textBlueDark dark:hover:text-primaryDarkHover focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+                  className='ml-2 shrink-0 rounded-sm text-sm text-textBlueLight hover:text-primaryHover hover:underline dark:text-textBlueDark dark:hover:text-primaryDarkHover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
                 >
                   {otherNumber}
                 </button>

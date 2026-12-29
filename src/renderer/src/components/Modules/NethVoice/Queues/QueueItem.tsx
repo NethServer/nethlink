@@ -108,7 +108,7 @@ export const QueueItem = ({
           aria-expanded={isExpanded}
           aria-controls={detailsId}
           onClick={() => setIsExpanded((p) => !p)}
-          className='flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+          className='flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
         >
           <FontAwesomeIcon
             icon={isExpanded ? faChevronUp : faChevronDown}
@@ -345,11 +345,11 @@ export const QueueItem = ({
 
 export const QueueItemSkeleton = () => (
   <div className='flex items-center gap-3 py-3'>
-    <div className='size-4 shrink-0 animate-pulse rounded bg-surfaceSkeleton dark:bg-surfaceSkeletonDark' />
+    <div className='size-4 shrink-0 animate-pulse rounded-sm bg-surfaceSkeleton dark:bg-surfaceSkeletonDark' />
     <div className='flex flex-1 flex-col gap-2'>
-      <div className='h-4 w-40 animate-pulse rounded bg-surfaceSkeleton dark:bg-surfaceSkeletonDark' />
-      <div className='h-4 w-24 animate-pulse rounded bg-surfaceSkeleton dark:bg-surfaceSkeletonDark' />
+      <div className='h-4 w-40 animate-pulse rounded-sm bg-surfaceSkeleton dark:bg-surfaceSkeletonDark' />
+      <div className='h-4 w-24 animate-pulse rounded-sm bg-surfaceSkeleton dark:bg-surfaceSkeletonDark' />
     </div>
-    <div className='h-7 w-20 animate-pulse rounded bg-surfaceSkeleton dark:bg-surfaceSkeletonDark' />
+    <div className='h-7 w-20 animate-pulse rounded-sm bg-surfaceSkeleton dark:bg-surfaceSkeletonDark' />
   </div>
 )

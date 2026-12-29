@@ -22,7 +22,7 @@ type MenuActionWrapProps = {
 
 // the row of the profile menu: hover and keyboard focus share the same background
 export const menuRowClassName =
-  'flex w-full items-center gap-3 px-4 py-2 text-left text-sm leading-5 text-titleLight dark:text-titleDark hover:bg-hoverLight dark:hover:bg-hoverDark focus:outline-none focus-visible:bg-hoverLight dark:focus-visible:bg-hoverDark'
+  'flex w-full items-center gap-3 px-4 py-2 text-left text-sm leading-5 text-titleLight dark:text-titleDark hover:bg-hoverLight dark:hover:bg-hoverDark focus:outline-hidden focus-visible:bg-hoverLight dark:focus-visible:bg-hoverDark'
 
 function MenuAction({ className, children, onClick }: MenuActionWrapProps) {
   return (

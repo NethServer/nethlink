@@ -1,0 +1,170 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import './palette.css' layer(theme);
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant hover (&:hover);
+
+@theme {
+  --font-Poppins: Poppins, sans-serif;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-3xl: 1792px;
+  --breakpoint-4xl: 2048px;
+  --breakpoint-5xl: 2560px;
+  --breakpoint-6xl: 3072px;
+  --breakpoint-7xl: 3584px;
+
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+
+  --default-ring-width: 3px;
+  --default-ring-color: rgb(59 130 246 / 0.5);
+
+  --shadow-lightXs: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
+  --shadow-lightXl:
+    0px 20px 25px -5px rgba(0, 0, 0, 0.1), 0px 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+  /* design system elevation and skeleton */
+  --color-elevationL2: #f3f4f6; /* gray-100, Elevation/L2 */
+  --color-elevationL2Dark: #1f2937; /* gray-800 */
+  --color-surfaceSkeleton: #e5e7eb; /* gray-200, Surface/Skeleton */
+  --color-surfaceSkeletonDark: #374151; /* gray-700 */
+
+  /* borders */
+  --color-borderDark: #374151; /* gray-700 */
+  --color-borderLight: #e5e7eb; /* gray-200 */
+
+  /* design system surfaces */
+  --color-elevationL1: #f9fafb; /* gray-50 */
+
+  /* design system text */
+  --color-textPrimaryNeutral: #111827; /* gray-900 */
+  --color-textPrimaryNeutralDark: #f9fafb; /* gray-50 */
+  --color-textSecondaryNeutral: #374151; /* gray-700 */
+  --color-textSecondaryNeutralDark: #e5e7eb; /* gray-200 */
+
+  /* design system product */
+  --color-productPrimaryNethlinkActive: #1d4ed8; /* blue-700 */
+  --color-productPrimaryNethlinkActiveDark: #3b82f6; /* blue-500 */
+
+  /* design system surfaces */
+  --color-surfaceToggleBackgroundDisabled: #9ca3af; /* gray-400 */
+  --color-surfaceToggleBackgroundDisabledDark: #9ca3af; /* gray-400 */
+
+  /* primary */
+  --color-primary: #1d4ed8; /* blue-700 */
+  --color-primaryHover: #1e40af; /* blue-800 */
+  --color-primaryRing: #3b82f6; /* blue-500 */
+
+  /* primary dark */
+  --color-primaryDark: #3b82f6; /* blue-500 */
+  --color-primaryDarkHover: #93c5fd; /* blue-300 */
+  --color-primaryRingDark: #bfdbfe; /* blue-200 */
+
+  /* text */
+  --color-titleLight: #111827; /* gray-900, Text/Primary neutral */
+  --color-titleDark: #f9fafb; /* gray-50, Text/Primary neutral */
+
+  /* blue text */
+  --color-textBlueLight: #1d4ed8; /* blue-700 */
+  --color-textBlueDark: #3b82f6; /* blue-500 */
+
+  /* indigo text */
+  --color-textIndigoLight: #4338ca; /* indigo-700 */
+  --color-textIndigoDark: #818cf8; /* indigo-400 */
+
+  /* yellow text */
+  --color-textYellowLight: #b45309; /* yellow-700 */
+  --color-textYellowDark: #f59e0b; /* yellow-500 */
+
+  /* red text */
+  --color-textRedLight: #be123c; /* red-700 */
+  --color-textRedDark: #f43f5e; /* red-500 */
+
+  /* amber icon */
+  --color-iconAmberLight: #b45309; /* amber-700 */
+  --color-iconAmberDark: #fef3c7; /* amber-100 */
+  --color-iconTooltip: #3730a3; /* indigo-800, Icon/Tooltip */
+  --color-iconTooltipDark: #a5b4fc; /* indigo-300 */
+
+  /* buttonPrimary */
+  --color-primaryButtonText: #fff; /* white */
+  --color-primaryButtonTextDark: #030712; /* gray-950 */
+
+  /* input */
+  --color-bgInput: #fff; /* white */
+  --color-inputText: #111827; /* gray-900 */
+  --color-inputLabelTitle: #111827; /* gray-900 */
+  --color-placeHolderInputText: #9ca3af; /* gray-400, Text/Placeholder */
+  --color-inputIcon: #374151; /* gray-700 */
+
+  /* input dark */
+  --color-bgInputDark: #030712; /* gray-950 */
+  --color-inputTextDark: #f9fafb; /* gray-50 */
+  --color-inputLabelTitleDark: #f9fafb; /* gray-50 */
+  --color-placeHolderInputTextDark: #6b7280; /* gray-500, Text/Placeholder */
+  --color-inputIconDark: #f9fafb; /* gray-50 */
+
+  /* loadingSpinnerBackground */
+  --color-spinnerBgLight: #f9fafb; /* gray-50 */
+  --color-spinnerBgDark: #030712; /* gray-950 */
+
+  /* background */
+  --color-bgLight: #f9fafb; /* gray-50 */
+  --color-bgDark: #111827; /* gray-900 */
+  --color-bgEmerald: #15803d; /* green-700 */
+
+  /* modal */
+  --color-bgAmberLight: #fef3c7; /* amber-100 */
+  --color-bgAmberDark: #b45309; /* amber-700 */
+
+  /* hover */
+  --color-hoverDark: rgb(
+    75 85 99 / 0.3
+  ); /* gray-600/30, Surface/Button/Tertiary hover */
+  --color-hoverLight: rgb(
+    229 231 235 / 0.7
+  ); /* gray-200/70, Surface/Button/Tertiary hover */
+
+  /* ring */
+  --color-ringBlueDark: #bfdbfe; /* blue-200 */
+  --color-ringBlueLight: #3b82f6; /* blue-500 */
+
+  /* ring-offset */
+  --color-ringOffsetDark: #111827; /* gray-900 */
+  --color-ringOffsetLight: #f9fafb; /* gray-50 */
+
+  /* iconEmpty */
+  --color-emptyIconLight: #9ca3af; /* gray-400 */
+  --color-emptyIconDark: #6b7280; /* gray-500 */
+
+  /* textEmpty */
+  --color-emptyTextLight: #111827; /* gray-900 */
+  --color-emptyTextDark: #f9fafb; /* gray-50 */
+  --color-surfaceToastInfo: #e0e7ff;
+  --color-surfaceToastInfoDark: #312e81;
+  --color-surfaceToastSuccess: #dcfce7;
+  --color-surfaceToastSuccessDark: #14532d;
+  --color-surfaceToastWarning: #fef3c7;
+  --color-surfaceToastWarningDark: #7c2d12;
+  --color-surfaceToastError: #ffe4e6;
+  --color-surfaceToastErrorDark: #7f1d1d;
+  --color-surfacePresenceBusy: #ef4444;
+  --color-surfacePresenceBusyDark: #ef4444;
+  --color-surfacePresenceOnline: #22c55e;
+  --color-surfacePresenceOnlineDark: #22c55e;
+  --color-surfacePresenceDnd: #030712;
+  --color-surfacePresenceDndDark: #030712;
+  --color-surfacePresenceOffline: #6b7280;
+  --color-surfacePresenceOfflineDark: #6b7280;
+}

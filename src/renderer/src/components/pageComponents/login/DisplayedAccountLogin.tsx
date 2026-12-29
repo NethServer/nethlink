@@ -45,7 +45,7 @@ export function DisplayedAccountLogin({
         <button
           type='button'
           onClick={handleClick}
-          className='flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 hover:bg-hoverLight focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:hover:bg-hoverDark dark:focus-visible:ring-primaryRingDark'
+          className='flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 hover:bg-hoverLight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:hover:bg-hoverDark dark:focus-visible:ring-primaryRingDark'
         >
           {content}
         </button>
@@ -62,7 +62,7 @@ export function DisplayedAccountLogin({
             data-tooltip-id={tooltipId}
             data-tooltip-content={t('Login.Remove account') ?? undefined}
             onClick={handleDeleteClick}
-            className='shrink-0 rounded-md p-2 text-gray-600 hover:bg-hoverLight hover:text-textRedLight focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:text-gray-400 dark:hover:bg-hoverDark dark:hover:text-textRedDark dark:focus-visible:ring-primaryRingDark'
+            className='shrink-0 rounded-md p-2 text-gray-600 hover:bg-hoverLight hover:text-textRedLight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:text-gray-400 dark:hover:bg-hoverDark dark:hover:text-textRedDark dark:focus-visible:ring-primaryRingDark'
           >
             <FontAwesomeIcon
               icon={RemoveIcon}

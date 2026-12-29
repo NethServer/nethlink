@@ -94,7 +94,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
                     aria-label={iconLabel}
                     data-tooltip-id={iconTooltipId}
                     data-tooltip-content={iconLabel}
-                    className='rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+                    className='rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
                     onClick={() => onIconClick()}
                   >
                     <FontAwesomeIcon
@@ -140,8 +140,8 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
               !error ? theme.colors.gray : theme.colors.error,
               Icon && !trailingIcon && 'pl-10',
               error ? theme.placeholder.error : theme.placeholder.base,
-              '[&::placeholder]:!text-gray-400 [&::-webkit-input-placeholder]:!text-gray-400',
-              'dark:[&::placeholder]:!text-gray-500 dark:[&::-webkit-input-placeholder]:!text-gray-500',
+              '[&::placeholder]:text-gray-400! [&::-webkit-input-placeholder]:!text-gray-400',
+              'dark:[&::placeholder]:text-gray-500! dark:[&::-webkit-input-placeholder]:!text-gray-500',
             )}
             {...cleanProps}
             ref={ref}

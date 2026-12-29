@@ -27,10 +27,10 @@ export function FakeHeadsetPanel() {
     channel.current?.postMessage(command)
 
   const button =
-    'px-2 py-1 rounded-sm bg-gray-50 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-40'
+    'px-2 py-1 rounded-xs bg-gray-50 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-40'
   const led = (label: string, on?: boolean) => (
     <span
-      className={`px-1 rounded-sm ${on ? 'bg-green-600 text-white' : 'bg-gray-300 dark:bg-gray-700'}`}
+      className={`px-1 rounded-xs ${on ? 'bg-green-600 text-white' : 'bg-gray-300 dark:bg-gray-700'}`}
     >
       {label}
     </span>

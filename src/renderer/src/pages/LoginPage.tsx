@@ -277,7 +277,7 @@ export function LoginPage({
         </div>
       </div>
       {isLoading && (
-        <div className='absolute top-0 left-0 bg-spinnerBgLight dark:bg-spinnerBgDark bg-opacity-75 dark:bg-opacity-75 h-full w-full select-none flex items-center justify-center rounded-[10px] z-[1000]'>
+        <div className='absolute top-0 left-0 bg-spinnerBgLight/75 dark:bg-spinnerBgDark/75 h-full w-full select-none flex items-center justify-center rounded-[10px] z-[1000]'>
           <img src={spinner} alt='' className='animate-spin' />
         </div>
       )}

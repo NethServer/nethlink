@@ -22,7 +22,7 @@ export const NumberCaller = ({
       href={`callto://${('' + number).replace(/ /g, '')}`}
       className={ClassNames(
         className,
-        'font-normal dark:focus:outline-none dark:focus:ring-2 focus:outline-none focus:ring-2 dark:ring-offset-1 ring-offset-1 dark:ring-offset-slate-900 ring-offset-slate-50 focus:ring-primaryRing dark:focus:ring-primaryRingDark rounded-md',
+        'font-normal dark:focus:outline-hidden dark:focus:ring-2 focus:outline-hidden focus:ring-2 dark:ring-offset-1 ring-offset-1 dark:ring-offset-slate-900 ring-offset-slate-50 focus:ring-primaryRing dark:focus:ring-primaryRingDark rounded-md',
       )}
       {...args}
     >

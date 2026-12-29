@@ -57,7 +57,7 @@ export function SearchNumberDetail({
                 aria-label={t('Common.Back') as string}
                 data-tooltip-id='tooltip-contact-back'
                 data-tooltip-content={t('Common.Back') as string}
-                className='-ml-1.5 flex size-7 shrink-0 items-center justify-center rounded-md text-gray-700 hover:bg-hoverLight dark:text-gray-200 dark:hover:bg-hoverDark focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+                className='-ml-1.5 flex size-7 shrink-0 items-center justify-center rounded-md text-gray-700 hover:bg-hoverLight dark:text-gray-200 dark:hover:bg-hoverDark focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
                 onClick={() => {
                   debouncer(
                     'onDetailBack',
@@ -284,7 +284,7 @@ const VisibilityBadge = ({ contact }: { contact: SearchData }) => {
             <button
               type='button'
               aria-label={remainingGroups.join(', ')}
-              className='rounded text-xs font-medium text-textBlueLight hover:text-primaryHover hover:underline dark:text-textBlueDark dark:hover:text-primaryDarkHover focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+              className='rounded-sm text-xs font-medium text-textBlueLight hover:text-primaryHover hover:underline dark:text-textBlueDark dark:hover:text-primaryDarkHover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
               data-tooltip-id='tooltip-remaining-groups'
               data-tooltip-content={remainingGroups.join(', ')}
             >
@@ -362,7 +362,7 @@ const ContactDetail = ({
   }
 
   const linkClassName =
-    'text-textBlueLight dark:text-textBlueDark hover:text-primaryHover dark:hover:text-primaryDarkHover cursor-pointer rounded-md font-normal hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
+    'text-textBlueLight dark:text-textBlueDark hover:text-primaryHover dark:hover:text-primaryDarkHover cursor-pointer rounded-md font-normal hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing dark:focus-visible:ring-primaryRingDark'
 
   const cleaned = ('' + children).replace(/ /g, '')
   const isCalltoDisabled = protocol === 'callto' && !isCallsEnabled
@@ -380,7 +380,7 @@ const ContactDetail = ({
       </div>
       <div className='relative flex flex-row flex-1 min-w-0 gap-2'>
         {plain ? (
-          <div className='break-words text-titleLight dark:text-titleDark'>
+          <div className='wrap-break-word text-titleLight dark:text-titleDark'>
             {children}
           </div>
         ) : href ? (

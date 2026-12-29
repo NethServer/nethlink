@@ -324,7 +324,7 @@ export function SettingsIncomingCallsDialog() {
                     }
                   }}
                   disabled={!formData.ringtone}
-                  className='px-2.5 py-1.5 flex items-center justify-center rounded-md bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex-shrink-0'
+                  className='px-2.5 py-1.5 flex items-center justify-center rounded-md bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors shrink-0'
                 >
                   <FontAwesomeIcon
                     icon={

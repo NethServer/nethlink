@@ -57,7 +57,7 @@ export function Navbar({ onClickAccount }: NavbarProps): JSX.Element {
             type='button'
             aria-label={t('TopBar.Open user menu') ?? undefined}
             aria-expanded={isProfileDialogOpen}
-            className='rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryRing focus-visible:ring-offset-2 focus-visible:ring-offset-bgLight dark:focus-visible:ring-primaryRingDark dark:focus-visible:ring-offset-bgDark'
+            className='rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primaryRing focus-visible:ring-offset-2 focus-visible:ring-offset-bgLight dark:focus-visible:ring-primaryRingDark dark:focus-visible:ring-offset-bgDark'
             onClick={() => {
               setIsProfileDialogOpen((p) => !p)
               debouncer('reload_me', onClickAccount, 1000)

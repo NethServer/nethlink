@@ -21,7 +21,6 @@ files:
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.editorconfig,.eslintignore,.eslintrc.cjs,.gitignore,.prettierignore,.prettierrc.yaml,dev-app-update.yml,postcss.config.js,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,*.env,.npmrc,.yarnrc.yml,pnpm-lock.yaml}'
-  - '!{tailwind.config.js}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
 asarUnpack:
   - public/**
