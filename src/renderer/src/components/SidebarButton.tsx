@@ -12,6 +12,8 @@ export interface SidebarButtonProps {
   className?: string
   hasNotification?: boolean
   hasPulseNotification?: boolean
+  badge?: string
+  description?: string
   onClick?: () => void
 }
 export function SidebarButton({
@@ -21,6 +23,8 @@ export function SidebarButton({
   isSelected,
   hasNotification,
   hasPulseNotification,
+  badge,
+  description,
   onClick,
 }: SidebarButtonProps): JSX.Element {
   const tooltipId = useId()
@@ -29,7 +33,7 @@ export function SidebarButton({
     <>
       <button
         type='button'
-        aria-label={label}
+        aria-label={description ? `${label}, ${description}` : label}
         aria-current={isSelected ? 'page' : undefined}
         data-tooltip-id={tooltipId}
         data-tooltip-content={label}
@@ -53,6 +57,14 @@ export function SidebarButton({
             {!isSelected && hasPulseNotification && (
               <span className='absolute size-2.5 animate-ping rounded-full bg-textRedLight dark:bg-textRedDark' />
             )}
+          </span>
+        )}
+        {badge && (
+          <span
+            aria-hidden='true'
+            className='absolute -left-1.5 -top-1.5 h-4 min-w-4 rounded-full bg-textRedLight px-1 text-center text-xs font-medium leading-4 text-white'
+          >
+            {badge}
           </span>
         )}
       </button>

@@ -17,6 +17,7 @@
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint . --fix",
+    "test": "node --experimental-strip-types --test 'tests/*.test.mjs'",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
@@ -51,7 +52,7 @@
     "@hookform/resolvers": "^3.3.4",
     "@nethesis/chat-island": "0.1.75",
     "@nethesis/nethesis-solid-svg-icons": "github:nethesis/Font-Awesome#ns-solid",
-    "@nethesis/phone-island": "^1.1.18",
+    "@nethesis/phone-island": "1.1.18-dev.7",
     "@tailwindcss/forms": "^0.5.7",
     "@types/lodash": "^4.14.202",
     "@types/node": "^24.19.2",

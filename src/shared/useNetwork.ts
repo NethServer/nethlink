@@ -67,6 +67,66 @@ export const useNetwork = () => {
     }
   }
 
+  async function PATCH(
+    path: string,
+    data: object | undefined,
+    config:
+      | {
+          headers: {
+            Authorization?: string | undefined
+            'Content-Type': string
+          }
+        }
+      | undefined = { headers: { 'Content-Type': 'application/json' } },
+  ): Promise<any> {
+    try {
+      const response = await axios.patch(path, data, config)
+      return response.data
+    } catch (e: any) {
+      const err: AxiosError = e
+      Log.error(
+        'during fetch PATCH',
+        err.name,
+        err.code,
+        err.message,
+        path,
+        config,
+        data,
+      )
+      throw e
+    }
+  }
+
+  async function PUT(
+    path: string,
+    data: object | undefined,
+    config:
+      | {
+          headers: {
+            Authorization?: string | undefined
+            'Content-Type': string
+          }
+        }
+      | undefined = { headers: { 'Content-Type': 'application/json' } },
+  ): Promise<any> {
+    try {
+      const response = await axios.put(path, data, config)
+      return response.data
+    } catch (e: any) {
+      const err: AxiosError = e
+      Log.error(
+        'during fetch PUT',
+        err.name,
+        err.code,
+        err.message,
+        path,
+        config,
+        data,
+      )
+      throw e
+    }
+  }
+
   async function DELETE(
     path: string,
     config:
@@ -114,6 +174,8 @@ export const useNetwork = () => {
   return {
     GET,
     POST,
+    PATCH,
+    PUT,
     DELETE,
     HEAD,
   }

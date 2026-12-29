@@ -18,6 +18,7 @@ files:
   - '!**/.github/*'
   - '!**/.yarn/*'
   - '!src/*'
+  - '!tests/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.editorconfig,.eslintignore,.eslintrc.cjs,.gitignore,.prettierignore,.prettierrc.yaml,dev-app-update.yml,postcss.config.js,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,*.env,.npmrc,.yarnrc.yml,pnpm-lock.yaml}'

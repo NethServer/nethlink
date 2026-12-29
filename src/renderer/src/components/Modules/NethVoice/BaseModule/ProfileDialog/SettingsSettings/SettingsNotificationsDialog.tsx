@@ -11,8 +11,19 @@ import { useLoggedNethVoiceAPI } from '@renderer/hooks/useLoggedNethVoiceAPI'
 import { useAccount } from '@renderer/hooks/useAccount'
 import { parseThemeToClassName, sendNotification } from '@renderer/utils'
 import classNames from 'classnames'
+import { NotificationPreferencesDialog } from './NotificationPreferencesDialog'
 
 export function SettingsNotificationsDialog() {
+  const [notificationSupport] = useNethlinkData('notificationSupport')
+
+  return notificationSupport === 'supported' ? (
+    <NotificationPreferencesDialog />
+  ) : (
+    <CallSummaryNotificationsDialog />
+  )
+}
+
+function CallSummaryNotificationsDialog() {
   const tooltipId = 'tooltip-call-summary-notifications-info'
   const [, setIsNotificationsDialogOpen] = useNethlinkData(
     'isNotificationsDialogOpen',

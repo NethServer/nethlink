@@ -59,6 +59,7 @@ import {
   stopCommandBarDoubleTapShortcut,
 } from './lib/commandBarShortcut'
 import { store } from './lib/mainStore'
+import { updateUnreadBadge } from './lib/unreadBadge'
 import fs from 'fs'
 import i18next from 'i18next'
 import Backend from 'i18next-fs-backend/cjs'
@@ -153,6 +154,7 @@ function startup() {
       await ChatIslandController.instance?.safeQuit()
       NethLinkController.instance.logout()
       AccountController.instance.logout()
+      updateUnreadBadge(0)
       await delay(1000)
       TrayController.instance.updateTray({
         enableShowButton: true,

@@ -1,4 +1,9 @@
 import { FilterTypes, MENU_ELEMENT, NEW_ACCOUNT } from './constants'
+import type {
+  NotificationItem as NotificationCenterItem,
+  NotificationPreferences,
+  NotificationSupport,
+} from './notifications'
 
 export type AvailableThemes = 'system' | 'light' | 'dark'
 export type AvailableDevices = 'nethlink' | 'physical' | 'webrtc'
@@ -544,6 +549,10 @@ export type NethLinkPageData = {
   chatConversations?: ChatConversation[]
   // Operators whose profile has the chat, from the island; undefined: not known, everyone.
   chatUsers?: string[]
+  notifications?: NotificationCenterItem[]
+  unreadNotifications?: number
+  notificationSupport?: NotificationSupport
+  notificationPreferences?: NotificationPreferences
 }
 
 // One row of the chat-island-conversations event.

@@ -183,6 +183,10 @@ export const useNethlinkData = createGlobalStateHook({
   chatUnread: 0,
   chatConversations: [],
   chatUsers: undefined,
+  notifications: undefined,
+  unreadNotifications: 0,
+  notificationSupport: 'unknown',
+  notificationPreferences: undefined,
 } as NethLinkPageData).useGlobalState
 
 export const useLoginPageData = createGlobalStateHook({

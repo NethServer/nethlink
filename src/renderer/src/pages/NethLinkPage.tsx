@@ -7,13 +7,17 @@ import { useNethlinkData, useSharedState } from '@renderer/store'
 import { NethLinkModules } from '@renderer/components/Modules'
 import { usePhoneIslandEventHandler } from '@renderer/hooks/usePhoneIslandEventHandler'
 import { useLoggedNethVoiceAPI } from '@renderer/hooks/useLoggedNethVoiceAPI'
-import { IPC_EVENTS, PERMISSION } from '@shared/constants'
+import { IPC_EVENTS, MENU_ELEMENT, PERMISSION } from '@shared/constants'
 import { ConnectionErrorDialog } from '@renderer/components'
 import { debouncer } from '@shared/utils/utils'
 import { useAccount } from '@renderer/hooks/useAccount'
 import { Sidebar } from '@renderer/components/Modules/NethVoice/BaseModule/Sidebar'
 import { sendNotification } from '@renderer/utils'
 import { useChatBridge } from '@renderer/hooks/useChatBridge'
+import {
+  NotificationCenterContext,
+  useNotificationCenter,
+} from '@renderer/hooks/useNotificationCenter'
 import { usePasswordExpirationWarning } from '@renderer/hooks/usePasswordExpirationWarning'
 
 // message of the middleware for a rejected session token
@@ -46,6 +50,14 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
     updateLastCalls,
     updateParkings,
   } = usePhoneIslandEventHandler()
+  const notificationCenter = useNotificationCenter()
+  const { loadNotifications, retryNotifications, onNotification, setRead } =
+    notificationCenter
+  const [, setSelectedSidebarMenu] = useNethlinkData('selectedSidebarMenu')
+  const [, setShowPhonebookSearchModule] = useNethlinkData(
+    'showPhonebookSearchModule',
+  )
+  const [, setPhonebookSearchModule] = useNethlinkData('phonebookSearchModule')
 
   const { NethVoiceAPI } = useLoggedNethVoiceAPI()
   const accountMeInterval = useRef<NodeJS.Timeout>()
@@ -82,6 +94,11 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
         IPC_EVENTS.EMIT_QUEUE_MEMBER_UPDATE,
         onQueueMemberUpdate,
       )
+      window.electron.receive(IPC_EVENTS.EMIT_NOTIFICATION, onNotification)
+      window.electron.receive(
+        IPC_EVENTS.EMIT_SOCKET_AUTHORIZED,
+        loadNotifications,
+      )
       window.electron.receive(IPC_EVENTS.UPDATE_ACCOUNT, updateAccountData)
       window.electron.receive(
         IPC_EVENTS.RESPONSE_START_CALL_BY_URL,
@@ -95,9 +112,23 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
       window.electron.receive(IPC_EVENTS.OPEN_CHANGE_PASSWORD, () =>
         setIsChangePasswordDialogOpen(true),
       )
+      window.electron.receive(IPC_EVENTS.OPEN_NOTIFICATIONS, () => {
+        setShowPhonebookSearchModule(false)
+        setPhonebookSearchModule({ searchText: undefined })
+        setSelectedSidebarMenu(MENU_ELEMENT.NOTIFICATIONS)
+      })
+      window.electron.receive(IPC_EVENTS.READ_NOTIFICATION, (id: number) =>
+        setRead(id, true),
+      )
 
       if (!accountMeInterval.current) {
-        accountMeInterval.current = setInterval(loadData, 1000 * 60 * 5)
+        accountMeInterval.current = setInterval(
+          () => {
+            loadData()
+            retryNotifications()
+          },
+          1000 * 60 * 5,
+        )
       }
 
       return () => {
@@ -107,12 +138,16 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_PARKING_UPDATE)
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_QUEUE_UPDATE)
         window.electron.removeAllListeners(IPC_EVENTS.EMIT_QUEUE_MEMBER_UPDATE)
+        window.electron.removeAllListeners(IPC_EVENTS.EMIT_NOTIFICATION)
+        window.electron.removeAllListeners(IPC_EVENTS.EMIT_SOCKET_AUTHORIZED)
         window.electron.removeAllListeners(IPC_EVENTS.UPDATE_ACCOUNT)
         window.electron.removeAllListeners(
           IPC_EVENTS.RESPONSE_START_CALL_BY_URL,
         )
         window.electron.removeAllListeners(IPC_EVENTS.RECONNECT_SOCKET)
         window.electron.removeAllListeners(IPC_EVENTS.OPEN_CHANGE_PASSWORD)
+        window.electron.removeAllListeners(IPC_EVENTS.OPEN_NOTIFICATIONS)
+        window.electron.removeAllListeners(IPC_EVENTS.READ_NOTIFICATION)
         stopInterval(accountMeInterval)
       }
     } else {
@@ -230,25 +265,27 @@ export function NethLinkPage({ handleRefreshConnection }: NethLinkPageProps) {
   }, [connection])
 
   return (
-    <div className='h-screen w-screen'>
-      <div className='absolute flex h-full w-full flex-col items-center justify-end text-sm'>
-        <div className='flex h-full w-full flex-col items-center justify-between'>
-          <div className='relative z-10 flex h-full w-full flex-row bg-bgLight dark:bg-bgDark'>
-            <div className='flex h-full w-full min-w-0 flex-col gap-3'>
-              <Navbar onClickAccount={() => updateAccountData()} />
-              <NethLinkModules />
+    <NotificationCenterContext.Provider value={notificationCenter}>
+      <div className='h-screen w-screen'>
+        <div className='absolute flex h-full w-full flex-col items-center justify-end text-sm'>
+          <div className='flex h-full w-full flex-col items-center justify-between'>
+            <div className='relative z-10 flex h-full w-full flex-row bg-bgLight dark:bg-bgDark'>
+              <div className='flex h-full w-full min-w-0 flex-col gap-3'>
+                <Navbar onClickAccount={() => updateAccountData()} />
+                <NethLinkModules />
+              </div>
+              <Sidebar onChangeMenu={() => loadData()} />
             </div>
-            <Sidebar onChangeMenu={() => loadData()} />
           </div>
         </div>
+        {!connection && (
+          <ConnectionErrorDialog
+            variant='nethlink'
+            onButtonClick={handleRefreshConnection}
+            buttonText={t('Common.Refresh')}
+          />
+        )}
       </div>
-      {!connection && (
-        <ConnectionErrorDialog
-          variant='nethlink'
-          onButtonClick={handleRefreshConnection}
-          buttonText={t('Common.Refresh')}
-        />
-      )}
-    </div>
+    </NotificationCenterContext.Provider>
   )
 }

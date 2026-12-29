@@ -1,13 +1,15 @@
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { ReactNode } from 'react'
 import { TimedComponent } from './TimedComponent'
 
 export interface EmptyListProps {
   icon: IconProp
   text: string
   subtitle?: string
+  action?: ReactNode
 }
-export const EmptyList = ({ icon, text, subtitle }: EmptyListProps) => {
+export const EmptyList = ({ icon, text, subtitle, action }: EmptyListProps) => {
   return (
     <TimedComponent timer={100}>
       <div className='mx-4 mt-4 flex flex-col items-center justify-center gap-4 rounded-lg bg-elevationL2 px-4 py-8 dark:bg-elevationL2Dark'>
@@ -26,6 +28,7 @@ export const EmptyList = ({ icon, text, subtitle }: EmptyListProps) => {
             </span>
           )}
         </div>
+        {action}
       </div>
     </TimedComponent>
   )

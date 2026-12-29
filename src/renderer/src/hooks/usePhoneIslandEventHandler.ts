@@ -31,6 +31,9 @@ export const usePhoneIslandEventHandler = () => {
   const [missedCalls, setMissedCalls] = useRefState(
     useNethlinkData('missedCalls'),
   )
+  const [notificationSupport] = useRefState(
+    useNethlinkData('notificationSupport'),
+  )
 
   const callNumber = useCallback(
     (number: string, options: { video?: boolean } = {}) => {
@@ -153,7 +156,10 @@ export const usePhoneIslandEventHandler = () => {
         (c) => c.direction === 'in' && c.disposition === 'NO ANSWER',
       )
 
-      newMissed.forEach((c) => {
+      const missedToNotify =
+        notificationSupport.current === 'supported' ? [] : newMissed
+
+      missedToNotify.forEach((c) => {
         const differenceBetweenTimezone = diffValueConversation(
           getTimeDifference(account.current!, false),
         )
@@ -216,6 +222,7 @@ export const usePhoneIslandEventHandler = () => {
     onMainPresence,
     saveLastCalls,
     callNumber,
+    isCallsEnabled,
     updateLastCalls,
     updateParkings,
   }
